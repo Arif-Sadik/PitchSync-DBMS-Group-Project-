@@ -36,3 +36,14 @@ export async function requireIntegrityInvestigator(): Promise<IntegrityInvestiga
   if (!session || session.integrityScope !== "INVESTIGATOR") return null;
   return session as IntegrityInvestigatorSession;
 }
+
+/**
+ * Read-only gate for integrity GET handlers: an Integrity Manager or a guest.
+ * Only use this in handlers that never write. Write handlers must keep
+ * `requireIntegrityManager`, which rejects guests.
+ */
+export async function requireIntegrityManagerOrGuest(): Promise<AuthSession | null> {
+  const manager = await requireIntegrityManager();
+  if (manager) return manager;
+  return requireServerSession(["guest"]);
+}

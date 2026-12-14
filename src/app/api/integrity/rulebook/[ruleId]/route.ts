@@ -3,9 +3,10 @@ import { NextResponse } from "next/server";
 import { apiError, logServerError } from "@/lib/api/responses";
 import {
   requireIntegrityInvestigator,
-  requireIntegrityManager,
+  requireIntegrityManagerOrGuest,
 } from "@/lib/auth/server";
-import { withOracleConnection } from "@/lib/db/oracle";
+import { mongoFindRuleById } from "@/lib/db/failover/mongo-integrity-readers";
+import { readWithFailover } from "@/lib/db/failover/route-helper";
 import { findRuleById } from "@/lib/db/queries/integrity/05-rulebook/rulebook";
 
 export const runtime = "nodejs";
@@ -19,7 +20,7 @@ export async function GET(
     return apiError("Invalid rule reference.", 400);
   }
 
-  const manager = await requireIntegrityManager();
+  const manager = await requireIntegrityManagerOrGuest();
   const investigator = await requireIntegrityInvestigator();
 
   if (!manager && !investigator) {
@@ -27,9 +28,11 @@ export async function GET(
   }
 
   try {
-    const data = await withOracleConnection((connection) =>
-      findRuleById(connection, Number(ruleId)),
-    );
+    const data = await readWithFailover({
+      label: `integrity.rulebook.find(${ruleId})`,
+      oracle: (connection) => findRuleById(connection, Number(ruleId)),
+      mongo: (db) => mongoFindRuleById(db, Number(ruleId)),
+    });
 
     if (!data) {
       return apiError(

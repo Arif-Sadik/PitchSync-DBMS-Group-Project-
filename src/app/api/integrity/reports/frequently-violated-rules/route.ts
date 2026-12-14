@@ -2,8 +2,9 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 
 import { apiError, logServerError } from "@/lib/api/responses";
-import { requireIntegrityManager } from "@/lib/auth/server";
-import { withOracleConnection } from "@/lib/db/oracle";
+import { requireIntegrityManagerOrGuest } from "@/lib/auth/server";
+import { mongoGetFrequentlyViolatedRules } from "@/lib/db/failover/mongo-integrity-readers";
+import { readWithFailover } from "@/lib/db/failover/route-helper";
 import {
   getFrequentlyViolatedRules,
 } from "@/lib/db/queries/integrity/06-reports/reports";
@@ -18,7 +19,7 @@ const querySchema = z.object({
 });
 
 export async function GET(request: Request) {
-  const session = await requireIntegrityManager();
+  const session = await requireIntegrityManagerOrGuest();
 
   if (!session) {
     return apiError(
@@ -35,15 +36,18 @@ export async function GET(request: Request) {
     return apiError("Invalid report filters.", 400);
   }
 
+  const filterInput = {
+    minimumCases: parsed.data.minimum_cases,
+    fromDate: parsed.data.from_date,
+    toDate: parsed.data.to_date,
+  };
+
   try {
-    const rules = await withOracleConnection(
-      (connection) =>
-        getFrequentlyViolatedRules(connection, {
-          minimumCases: parsed.data.minimum_cases,
-          fromDate: parsed.data.from_date,
-          toDate: parsed.data.to_date,
-        }),
-    );
+    const rules = await readWithFailover({
+      label: "integrity.reports.frequentlyViolatedRules",
+      oracle: (connection) => getFrequentlyViolatedRules(connection, filterInput),
+      mongo: (db) => mongoGetFrequentlyViolatedRules(db, filterInput),
+    });
 
     return NextResponse.json({ data: rules });
   } catch (error) {

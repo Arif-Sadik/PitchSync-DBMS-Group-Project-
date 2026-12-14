@@ -1,8 +1,9 @@
 import { NextResponse } from "next/server";
 
 import { apiError, logServerError } from "@/lib/api/responses";
-import { requireIntegrityManager } from "@/lib/auth/server";
-import { withOracleConnection } from "@/lib/db/oracle";
+import { requireIntegrityManagerOrGuest } from "@/lib/auth/server";
+import { mongoFindComplaintById } from "@/lib/db/failover/mongo-integrity-readers";
+import { readWithFailover } from "@/lib/db/failover/route-helper";
 import { findComplaintById } from "@/lib/db/queries/integrity/02-complaints/complaints";
 
 export const runtime = "nodejs";
@@ -16,7 +17,7 @@ export async function GET(
     return apiError("Invalid complaint reference.", 400);
   }
 
-  const session = await requireIntegrityManager();
+  const session = await requireIntegrityManagerOrGuest();
 
   if (!session) {
     return apiError(
@@ -26,9 +27,11 @@ export async function GET(
   }
 
   try {
-    const data = await withOracleConnection((connection) =>
-      findComplaintById(connection, Number(complaintId)),
-    );
+    const data = await readWithFailover({
+      label: `integrity.complaints.find(${complaintId})`,
+      oracle: (connection) => findComplaintById(connection, Number(complaintId)),
+      mongo: (db) => mongoFindComplaintById(db, Number(complaintId)),
+    });
 
     if (!data) {
       return apiError("Complaint record not found.", 404);

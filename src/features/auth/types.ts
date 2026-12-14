@@ -4,7 +4,8 @@ export type RoleId =
   | "performance-manager"
   | "match-official"
   | "integrity-officer"
-  | "player";
+  | "player"
+  | "guest";
 
 export const integrityScopes = [
   "MANAGER",

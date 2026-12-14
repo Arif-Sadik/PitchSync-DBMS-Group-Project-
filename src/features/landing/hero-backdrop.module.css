@@ -1,0 +1,172 @@
+.backdrop {
+  isolation: isolate;
+}
+
+.ambientGlow {
+  background:
+    radial-gradient(circle at 76% 42%, rgb(244 42 65 / 14%), transparent 22%),
+    radial-gradient(circle at 64% 16%, rgb(255 255 255 / 9%), transparent 28%),
+    radial-gradient(circle at 22% 84%, rgb(0 106 78 / 38%), transparent 38%),
+    linear-gradient(125deg, #042c25 0%, #063d32 48%, #005840 100%);
+}
+
+.fieldStage {
+  --field-size: clamp(32rem, 50vw, 46rem);
+
+  aspect-ratio: 1;
+  left: 50%;
+  pointer-events: none;
+  position: absolute;
+  top: 52%;
+  transform: translate(-50%, -50%);
+  width: var(--field-size);
+  z-index: 0;
+}
+
+.fieldRing,
+.fieldDashRing,
+.pitch,
+.pitchLengthLine,
+.pitchCreaseTop,
+.pitchCreaseBottom,
+.pitchCenterDot {
+  display: block;
+  position: absolute;
+}
+
+.fieldRing {
+  border: 1px solid rgb(255 255 255 / 14%);
+  border-radius: 50%;
+}
+
+.outerRing {
+  inset: 0;
+}
+
+.fieldDashRing {
+  border: 1px dashed rgb(255 255 255 / 12%);
+  border-radius: 50%;
+  inset: 7.5%;
+}
+
+.innerRing {
+  inset: 15%;
+  border-color: rgb(255 255 255 / 16%);
+}
+
+.pitch {
+  background: linear-gradient(
+    to bottom,
+    rgb(255 255 255 / 3%),
+    rgb(255 255 255 / 1%),
+    rgb(255 255 255 / 3%)
+  );
+  border: 1px solid rgb(255 255 255 / 16%);
+  border-radius: 999px;
+  height: 42.5%;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 14.2%;
+}
+
+.pitchLengthLine {
+  background: rgb(255 255 255 / 11%);
+  height: 62%;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 1px;
+}
+
+.pitchCreaseTop,
+.pitchCreaseBottom {
+  background: rgb(255 255 255 / 14%);
+  height: 1px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 68%;
+}
+
+.pitchCreaseTop {
+  top: 22%;
+}
+
+.pitchCreaseBottom {
+  bottom: 22%;
+}
+
+.pitchCenterDot {
+  background: var(--bd-red);
+  border-radius: 50%;
+  box-shadow: 0 0 0 6px rgb(244 42 65 / 14%);
+  height: 7px;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 7px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .fieldDashRing {
+    animation: orbitSlow 64s linear infinite;
+    will-change: transform;
+  }
+
+  .innerRing {
+    animation: ringBreath 9s ease-in-out infinite;
+    will-change: transform, opacity;
+  }
+
+  .pitchCenterDot {
+    animation: beaconPulse 4.2s ease-in-out infinite;
+    will-change: transform, opacity;
+  }
+}
+
+@keyframes orbitSlow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes ringBreath {
+  0%,
+  100% {
+    opacity: 0.72;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.015);
+  }
+}
+
+@keyframes beaconPulse {
+  0%,
+  100% {
+    opacity: 0.85;
+    transform: translate(-50%, -50%) scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1.22);
+  }
+}
+
+@media (max-width: 47.999rem) {
+  .fieldStage {
+    --field-size: min(92vw, 34rem);
+    top: 56%;
+  }
+}
+
+@media (min-width: 48rem) and (max-height: 43.75rem) {
+  .fieldStage {
+    --field-size: clamp(28rem, 44vw, 36rem);
+    top: 50%;
+  }
+}

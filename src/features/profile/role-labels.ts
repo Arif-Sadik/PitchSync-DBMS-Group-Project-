@@ -5,6 +5,7 @@ export const applicationRoleLabels: Readonly<Record<string, string>> = {
   "match-official": "Match Official",
   "integrity-officer": "Integrity Officer",
   player: "Player",
+  guest: "Guest",
 };
 
 export function applicationRoleLabel(role: string): string {

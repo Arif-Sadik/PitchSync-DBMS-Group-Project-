@@ -2,10 +2,11 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { paginationMetadata, paginationSchema } from "@/lib/api/pagination";
 import { apiError, logServerError } from "@/lib/api/responses";
-import { requireIntegrityManager } from "@/lib/auth/server";
-import { withOracleConnection, withOracleTransaction } from "@/lib/db/oracle";
+import { requireIntegrityManager, requireIntegrityManagerOrGuest } from "@/lib/auth/server";
+import { registerComplaintWithFailover } from "@/lib/db/failover/integrity-repository";
+import { mongoListComplaints } from "@/lib/db/failover/mongo-integrity-readers";
+import { readWithFailover } from "@/lib/db/failover/route-helper";
 import { listComplaints } from "@/lib/db/queries/integrity/02-complaints/complaints";
-import { registerComplaint } from "@/lib/db/queries/integrity/02-complaints/register-complaint";
 
 export const runtime = "nodejs";
 const date = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
@@ -18,7 +19,7 @@ const registerSchema = z.object({
 });
 
 export async function GET(request: Request) {
-  const session = await requireIntegrityManager();
+  const session = await requireIntegrityManagerOrGuest();
 
   if (!session) {
     return apiError("Integrity Manager access is required.", 403);
@@ -29,7 +30,11 @@ export async function GET(request: Request) {
   if (parsed.data.from && parsed.data.to && parsed.data.from > parsed.data.to) return apiError("Received-from date must not be after received-to date.", 400);
 
   try {
-    const result = await withOracleConnection((connection) => listComplaints(connection, parsed.data));
+    const result = await readWithFailover({
+      label: "integrity.complaints.list",
+      oracle: (connection) => listComplaints(connection, parsed.data),
+      mongo: (db) => mongoListComplaints(db, parsed.data),
+    });
     return NextResponse.json({ data: result.data, pagination: paginationMetadata(parsed.data.page, parsed.data.pageSize, result.totalItems) });
   } catch (error) {
     logServerError("complaint registry", error);
@@ -63,14 +68,12 @@ export async function POST(request: Request) {
   ].join("-");
 
   try {
-    const complaintId = await withOracleTransaction((connection) =>
-      registerComplaint(connection, {
-        sourceType: parsed.data.sourceType,
-        dateReceived: parsed.data.dateReceived ?? defaultDate,
-        description: parsed.data.description,
-        misconductType: parsed.data.misconductType ?? null,
-      }),
-    );
+    const complaintId = await registerComplaintWithFailover({
+      sourceType: parsed.data.sourceType,
+      dateReceived: parsed.data.dateReceived ?? defaultDate,
+      description: parsed.data.description,
+      misconductType: parsed.data.misconductType ?? null,
+    });
 
     return NextResponse.json(
       { data: { complaintId: String(complaintId) } },

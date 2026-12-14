@@ -9,8 +9,14 @@
     "build": "next build",
     "lint": "eslint . --max-warnings=0",
     "typecheck": "tsc --noEmit",
+    "test": "vitest run",
     "env:setup": "node scripts/setup-local-env.mjs",
-    "auth:activate-local": "node scripts/activate-local-accounts.mjs"
+    "auth:activate-local": "node scripts/activate-local-accounts.mjs",
+    "failover:registry": "node scripts/generate-table-registry.mjs",
+    "failover:sync": "tsx scripts/sync-failover.ts",
+    "mongo:seed": "tsx scripts/seed-mongodb.ts",
+    "mongo:activate-local": "tsx scripts/activate-mongo-accounts.ts",
+    "oracle:v006": "tsx scripts/apply-oracle-v006.ts"
   },
   "dependencies": {
     "@hookform/resolvers": "latest",
@@ -24,6 +30,7 @@
     "framer-motion": "latest",
     "jose": "^6.2.10",
     "lucide-react": "latest",
+    "mongodb": "^7.10.0",
     "next": "latest",
     "oracledb": "^7.0.1",
     "react": "latest",
@@ -31,6 +38,7 @@
     "react-hook-form": "latest",
     "sonner": "latest",
     "tailwind-merge": "latest",
+    "three": "^0.187.0",
     "zod": "latest"
   },
   "devDependencies": {
@@ -39,9 +47,12 @@
     "@types/oracledb": "^7.0.2",
     "@types/react": "latest",
     "@types/react-dom": "latest",
+    "@types/three": "^0.187.0",
     "eslint": "latest",
     "eslint-config-next": "latest",
     "tailwindcss": "latest",
-    "typescript": "latest"
+    "tsx": "^4.23.16",
+    "typescript": "latest",
+    "vitest": "^5.1.2"
   }
 }

@@ -61,6 +61,13 @@ const defaults: OpenCaseValues = { playerId: "", involvementType: "", complaintI
 
 export function OpenIntegrityCase() {
   const { session } = useAuth();
+  if (session?.integrityScope !== "MANAGER") {
+    return null;
+  }
+  return <OpenIntegrityCaseForm />;
+}
+
+function OpenIntegrityCaseForm() {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const players = useOptions<PlayerSummary>("/api/integrity/players/options");
@@ -76,10 +83,6 @@ export function OpenIntegrityCase() {
     () => Object.values(errors).flatMap((error) => (error?.message ? [String(error.message)] : [])),
     [errors],
   );
-
-  if (session?.integrityScope !== "MANAGER") {
-    return null;
-  }
 
   const submit = async (values: OpenCaseValues) => {
     const response = await fetch("/api/integrity/cases", {

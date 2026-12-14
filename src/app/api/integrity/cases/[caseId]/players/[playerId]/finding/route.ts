@@ -3,9 +3,10 @@ import { z } from "zod";
 
 import { apiError, logServerError } from "@/lib/api/responses";
 import { getServerSession } from "@/lib/auth/server";
-import { requireAssignedInvestigatorForPlayer } from "@/lib/auth/integrity-access";
-import { withOracleTransaction } from "@/lib/db/oracle";
-import { upsertInvestigationFinding } from "@/lib/db/queries/integrity/04-findings/findings";
+import {
+  requireAssignedInvestigatorForPlayerWithFailover,
+  upsertFindingWithFailover,
+} from "@/lib/db/failover/integrity-repository";
 
 export const runtime = "nodejs";
 
@@ -47,30 +48,12 @@ export async function PUT(
   }
 
   try {
-    const { officer } = await withOracleTransaction(
-      async (connection) => {
-        const officer = await requireAssignedInvestigatorForPlayer(
-          connection,
-          session,
-          Number(caseId),
-          Number(playerId),
-        );
-
-        if (!officer) {
-          return { officer: null };
-        }
-
-        await upsertInvestigationFinding(connection, {
-          caseId: Number(caseId),
-          playerId: Number(playerId),
-          adminId: Number(officer.personId),
-          conclusion: parsed.data.conclusion,
-          description: parsed.data.description,
-          recommendation: parsed.data.recommendation,
-        });
-
-        return { officer };
-      },
+    const numericCaseId = Number(caseId);
+    const numericPlayerId = Number(playerId);
+    const officer = await requireAssignedInvestigatorForPlayerWithFailover(
+      session,
+      numericCaseId,
+      numericPlayerId,
     );
 
     if (!officer) {
@@ -79,6 +62,15 @@ export async function PUT(
         403,
       );
     }
+
+    await upsertFindingWithFailover({
+      caseId: numericCaseId,
+      playerId: numericPlayerId,
+      adminId: Number(officer.personId),
+      conclusion: parsed.data.conclusion,
+      description: parsed.data.description,
+      recommendation: parsed.data.recommendation,
+    });
 
     return NextResponse.json({ data: { submitted: true } });
   } catch (error) {

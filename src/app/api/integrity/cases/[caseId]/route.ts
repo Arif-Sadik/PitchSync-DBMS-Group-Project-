@@ -3,12 +3,16 @@ import { NextResponse } from "next/server";
 import { apiError, logServerError } from "@/lib/api/responses";
 import {
   requireIntegrityInvestigator,
-  requireIntegrityManager,
+  requireIntegrityManagerOrGuest,
 } from "@/lib/auth/server";
+import {
+  mongoFindCaseById,
+  mongoHasActiveInvestigationAssignment,
+} from "@/lib/db/failover/mongo-integrity-readers";
+import { readWithFailover } from "@/lib/db/failover/route-helper";
 import {
   hasActiveInvestigationAssignment,
 } from "@/lib/db/queries/integrity/07-access/integrity-access";
-import { withOracleConnection } from "@/lib/db/oracle";
 import { findCaseById } from "@/lib/db/queries/integrity/03-cases/case-details";
 
 export const runtime = "nodejs";
@@ -22,7 +26,8 @@ export async function GET(
     return apiError("Invalid case reference.", 400);
   }
 
-  const managerSession = await requireIntegrityManager();
+  const numericCaseId = Number(caseId);
+  const managerSession = await requireIntegrityManagerOrGuest();
   const isManager = Boolean(managerSession);
   let isAuthorized = isManager;
 
@@ -34,14 +39,12 @@ export async function GET(
 
     if (investigatorSession) {
       const personId = Number(investigatorSession.personId);
-      const assigned = await withOracleConnection(
-        (connection) =>
-          hasActiveInvestigationAssignment(
-            connection,
-            personId,
-            Number(caseId),
-          ),
-      );
+      const assigned = await readWithFailover({
+        label: `integrity.cases.checkAssign(${numericCaseId})`,
+        oracle: (connection) =>
+          hasActiveInvestigationAssignment(connection, personId, numericCaseId),
+        mongo: (db) => mongoHasActiveInvestigationAssignment(db, personId, numericCaseId),
+      });
 
       isAuthorized = assigned;
       investigatorPersonId = assigned ? personId : null;
@@ -56,39 +59,29 @@ export async function GET(
   }
 
   try {
-    const data = await withOracleConnection(
-      async (connection) => {
-        const record = await findCaseById(
-          connection,
-          Number(caseId),
-        );
+    const record = await readWithFailover({
+      label: `integrity.cases.find(${numericCaseId})`,
+      oracle: (connection) => findCaseById(connection, numericCaseId),
+      mongo: (db) => mongoFindCaseById(db, numericCaseId),
+    });
 
-        if (!record) {
-          return null;
-        }
-
-        if (investigatorPersonId === null) {
-          return record;
-        }
-
-        return {
-          caseId: record.caseId,
-          status: record.status,
-          dateOpened: record.dateOpened,
-          referralStatus: record.referralStatus,
-          referredToAuthority: record.referredToAuthority,
-          complaints: record.complaints,
-          rules: record.rules,
-          evidence: record.evidence,
-          involvedPlayers: record.involvedPlayers.filter(
-            (assignment) =>
-              assignment.investigatorIds.includes(
-                String(investigatorPersonId),
-              ),
-          ),
-        };
-      },
-    );
+    const data = !record
+      ? null
+      : investigatorPersonId === null
+        ? record
+        : {
+            caseId: record.caseId,
+            status: record.status,
+            dateOpened: record.dateOpened,
+            referralStatus: record.referralStatus,
+            referredToAuthority: record.referredToAuthority,
+            complaints: record.complaints,
+            rules: record.rules,
+            evidence: record.evidence,
+            involvedPlayers: record.involvedPlayers.filter((assignment) =>
+              assignment.investigatorIds.includes(String(investigatorPersonId)),
+            ),
+          };
 
     if (!data) {
       return apiError("Integrity case not found.", 404);

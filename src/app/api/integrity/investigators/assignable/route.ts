@@ -7,7 +7,8 @@ import {
 import {
   requireIntegrityManager,
 } from "@/lib/auth/server";
-import { withOracleConnection } from "@/lib/db/oracle";
+import { mongoListAssignableInvestigators } from "@/lib/db/failover/mongo-integrity-readers";
+import { readWithFailover } from "@/lib/db/failover/route-helper";
 import {
   listAssignableInvestigators,
 } from "@/lib/db/queries/integrity/07-access/assignable-investigators";
@@ -25,9 +26,11 @@ export async function GET() {
   }
 
   try {
-    const investigators = await withOracleConnection(
-      listAssignableInvestigators,
-    );
+    const investigators = await readWithFailover({
+      label: "integrity.investigators.assignable",
+      oracle: listAssignableInvestigators,
+      mongo: mongoListAssignableInvestigators,
+    });
 
     return NextResponse.json({ data: investigators });
   } catch (error) {

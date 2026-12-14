@@ -9,6 +9,7 @@ import { PageHeader } from "@/components/page/page-header";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import type { PlayerListItem, SelectOption } from "@/data/contracts";
+import { useAuth } from "@/features/auth";
 import { RegistryTable } from "@/features/shared/registry-table";
 import { useApiData } from "@/features/shared/use-api-data";
 import { useRegistryFilters } from "@/features/shared/use-registry-filters";
@@ -17,6 +18,8 @@ import { playerGenders, playerRoles } from "./player-options";
 const columns = ["Player", "Registry ID", "Primary role", "Gender", "Phone", "Team associations", "Actions"] as const;
 
 export function PlayerRegistry() {
+  const { role } = useAuth();
+  const canCreate = role === "super-admin" || role === "board-admin";
   const { searchParams, setFilter, setPage, state, pagination } = useRegistryFilters<PlayerListItem>("No player records found.", "/api/players");
   const teamOptions = useApiData<readonly SelectOption[]>("/api/players/options");
 
@@ -26,7 +29,7 @@ export function PlayerRegistry() {
         eyebrow="People & players"
         title="Player registry"
         description="Search and review player identity, playing-role, contact, and team-association records."
-        actions={<PageActions><Button asChild><Link href="/players/new"><Plus />Register player</Link></Button></PageActions>}
+        actions={canCreate ? <PageActions><Button asChild><Link href="/players/new"><Plus />Register player</Link></Button></PageActions> : undefined}
       />
       <FilterBar>
         <SearchField value={searchParams.get("q") ?? ""} onChange={(value) => setFilter("q", value)} placeholder="Search players" />

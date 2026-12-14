@@ -2,7 +2,8 @@ import { NextResponse } from "next/server";
 
 import { apiError, logServerError } from "@/lib/api/responses";
 import { requireIntegrityInvestigator } from "@/lib/auth/server";
-import { withOracleConnection } from "@/lib/db/oracle";
+import { mongoListFindingsNeedingRevision } from "@/lib/db/failover/mongo-integrity-readers";
+import { readWithFailover } from "@/lib/db/failover/route-helper";
 import { listFindingsNeedingRevision } from "@/lib/db/queries/integrity/01-dashboard/investigator-metrics";
 
 export const runtime = "nodejs";
@@ -18,13 +19,12 @@ export async function GET() {
   }
 
   try {
-    const findings = await withOracleConnection(
-      (connection) =>
-        listFindingsNeedingRevision(
-          connection,
-          Number(session.personId),
-        ),
-    );
+    const adminId = Number(session.personId);
+    const findings = await readWithFailover({
+      label: `integrity.investigatorNeedsRevision(${adminId})`,
+      oracle: (connection) => listFindingsNeedingRevision(connection, adminId),
+      mongo: (db) => mongoListFindingsNeedingRevision(db, adminId),
+    });
 
     return NextResponse.json({ data: findings });
   } catch (error) {

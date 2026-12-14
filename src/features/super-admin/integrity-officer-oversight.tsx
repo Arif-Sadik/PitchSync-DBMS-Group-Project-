@@ -12,6 +12,7 @@ import type {
   AssignableInvestigator,
   IntegrityOfficerListItem,
 } from "@/data/contracts";
+import { useAuth } from "@/features/auth";
 import type { IntegrityScope } from "@/features/auth/types";
 import { RegistryTable } from "@/features/shared/registry-table";
 import { useRegistryFilters } from "@/features/shared/use-registry-filters";
@@ -225,6 +226,8 @@ function ResponsibilitySelect({
 }
 
 export function IntegrityOfficerOversight() {
+  const { role } = useAuth();
+  const readOnly = role === "guest";
   const { state } = useRegistryFilters<IntegrityOfficerListItem>(
     "No Integrity Officers are currently registered.",
     "/api/super-admin/integrity-officers",
@@ -257,7 +260,17 @@ export function IntegrityOfficerOversight() {
             <span key="assignments" className="tabular-nums">
               {officer.activeAssignmentCount}
             </span>,
-            <ResponsibilitySelect key="scope" officer={officer} />,
+            readOnly ? (
+              <Badge key="scope" variant="outline">
+                {officer.accessScope === "MANAGER"
+                  ? "Integrity Manager"
+                  : officer.accessScope === "INVESTIGATOR"
+                    ? "Investigator"
+                    : "Unassigned"}
+              </Badge>
+            ) : (
+              <ResponsibilitySelect key="scope" officer={officer} />
+            ),
           ],
         })}
       />

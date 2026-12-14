@@ -3,8 +3,7 @@ import { z } from "zod";
 
 import { apiError, logServerError } from "@/lib/api/responses";
 import { requireIntegrityManager } from "@/lib/auth/server";
-import { withOracleTransaction } from "@/lib/db/oracle";
-import { addPlayerToCase } from "@/lib/db/queries/integrity/03-cases/case-players";
+import { addPlayerToCaseWithFailover } from "@/lib/db/failover/integrity-repository";
 
 export const runtime = "nodejs";
 
@@ -37,13 +36,7 @@ export async function POST(
   }
 
   try {
-    await withOracleTransaction((connection) =>
-      addPlayerToCase(
-        connection,
-        Number(caseId),
-        parsed.data.playerId,
-      ),
-    );
+    await addPlayerToCaseWithFailover(Number(caseId), parsed.data.playerId);
 
     return NextResponse.json({ data: { added: true } });
   } catch (error) {

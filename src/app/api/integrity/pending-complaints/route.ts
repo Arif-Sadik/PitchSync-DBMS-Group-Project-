@@ -2,7 +2,8 @@ import { NextResponse } from "next/server";
 
 import { apiError, logServerError } from "@/lib/api/responses";
 import { requireIntegrityManager } from "@/lib/auth/server";
-import { withOracleConnection } from "@/lib/db/oracle";
+import { mongoGetPendingComplaints } from "@/lib/db/failover/mongo-integrity-readers";
+import { readWithFailover } from "@/lib/db/failover/route-helper";
 import {
   getPendingComplaints,
 } from "@/lib/db/queries/integrity/02-complaints/pending-complaints";
@@ -20,9 +21,11 @@ export async function GET() {
   }
 
   try {
-    const complaints = await withOracleConnection(
-      getPendingComplaints,
-    );
+    const complaints = await readWithFailover({
+      label: "integrity.pendingComplaints",
+      oracle: getPendingComplaints,
+      mongo: mongoGetPendingComplaints,
+    });
 
     return NextResponse.json({ data: complaints });
   } catch (error) {

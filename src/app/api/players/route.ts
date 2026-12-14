@@ -2,10 +2,8 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { apiError, logServerError } from "@/lib/api/responses";
 import { paginationMetadata, paginationSchema } from "@/lib/api/pagination";
-import { withOracleConnection, withOracleTransaction } from "@/lib/db/oracle";
-import { listPlayers } from "@/lib/db/queries/players";
-import { createPlayer } from "@/lib/db/queries/player-writes";
 import { requireServerSession } from "@/lib/auth/server";
+import { createPlayerWithFailover, listPlayersWithFailover } from "@/lib/db/failover/players-repository";
 import { playerWriteSchema } from "@/lib/validation/player";
 
 export const runtime = "nodejs";
@@ -24,7 +22,7 @@ export async function GET(request: Request) {
   if (!parsed.success) return apiError("Invalid player registry filters.", 400);
 
   try {
-    const result = await withOracleConnection((connection) => listPlayers(connection, parsed.data));
+    const result = await listPlayersWithFailover(parsed.data);
     return NextResponse.json({ data: result.data, pagination: paginationMetadata(parsed.data.page, parsed.data.pageSize, result.totalItems) });
   } catch (error) {
     logServerError("player registry", error);
@@ -38,7 +36,7 @@ export async function POST(request: Request) {
   const parsed = playerWriteSchema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return apiError("Player details are invalid.", 400);
   try {
-    const playerId = await withOracleTransaction((connection) => createPlayer(connection, parsed.data, Number(session.personId)));
+    const playerId = await createPlayerWithFailover(parsed.data, Number(session.personId));
     return NextResponse.json({ data: { playerId: String(playerId) } }, { status: 201 });
   } catch (error) {
     logServerError("player registration", error);

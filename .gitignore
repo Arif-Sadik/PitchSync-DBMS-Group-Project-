@@ -32,3 +32,4 @@ database/setup/create_local_user.sql
 DEMO_CREDENTIALS.txt
 
 .env.oracle-local
+.data/

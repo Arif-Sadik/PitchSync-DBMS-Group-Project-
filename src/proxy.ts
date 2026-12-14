@@ -39,7 +39,7 @@ function apiFrontendRoute(pathname: string) {
   if (/^\/api\/integrity\/cases\/[^/]+\/findings$/.test(pathname)) return "/integrity/cases/[caseId]";
   if (/^\/api\/integrity\/cases\/[^/]+\/players\/[^/]+\/finding$/.test(pathname)) return "/integrity/cases/[caseId]";
   if (/^\/api\/integrity\/cases\/[^/]+\/players\/[^/]+\/finding\/review$/.test(pathname)) return "/integrity/cases/[caseId]";
-  if (/^\/api\/integrity\/reports\/[^/]+$/.test(pathname)) return "/integrity/dashboard";
+  if (/^\/api\/integrity\/reports\/[^/]+$/.test(pathname)) return "/integrity/reports";
   if (pathname === "/api/integrity/rulebook") return "/integrity/rulebook";
   if (/^\/api\/integrity\/rulebook\/[^/]+$/.test(pathname)) return "/integrity/rulebook/[ruleId]";
   if (
@@ -69,12 +69,19 @@ export async function proxy(request: NextRequest) {
   const publicApi = pathname.startsWith("/api/auth/") || pathname === "/api/health/database";
   const session = await verifySessionToken(request.cookies.get(SESSION_COOKIE)?.value);
 
-  if (pathname === "/sign-in" || pathname === "/") {
-    if (session) return NextResponse.redirect(new URL(getRole(session.role)?.dashboardRoute ?? "/sign-in", request.url));
-    if (pathname === "/") return NextResponse.redirect(new URL("/sign-in", request.url));
+  if (pathname === "/about" || pathname === "/guest") return NextResponse.next();
+  if (pathname === "/sign-in" || pathname === "/sign-up" || pathname === "/") {
+    // A guest may still reach these pages, for example to log in with a real account.
+    if (session && session.role !== "guest") return NextResponse.redirect(new URL(getRole(session.role)?.dashboardRoute ?? "/sign-in", request.url));
     return NextResponse.next();
   }
   if (publicApi) return NextResponse.next();
+
+  // Guests are strictly read-only: any request that is not GET/HEAD is refused here,
+  // before it can reach a route handler.
+  if (session?.role === "guest" && pathname.startsWith("/api/") && request.method !== "GET" && request.method !== "HEAD") {
+    return NextResponse.json({ error: "Guest access is read-only. Log in with an account to make changes." }, { status: 403 });
+  }
 
   if (pathname.startsWith("/api/")) {
     if (!session) return NextResponse.json({ error: "Authentication required." }, { status: 401 });

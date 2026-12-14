@@ -2,9 +2,10 @@ import { NextResponse } from "next/server";
 
 import { apiError, logServerError } from "@/lib/api/responses";
 import { getServerSession } from "@/lib/auth/server";
-import { requireAssignedInvestigator } from "@/lib/auth/integrity-access";
-import { withOracleTransaction } from "@/lib/db/oracle";
-import { unlinkRuleFromCase } from "@/lib/db/queries/integrity/03-cases/case-rules";
+import {
+  requireAssignedInvestigatorWithFailover,
+  unlinkRuleFromCaseWithFailover,
+} from "@/lib/db/failover/integrity-repository";
 
 export const runtime = "nodejs";
 
@@ -20,25 +21,13 @@ export async function DELETE(
   }
 
   try {
-    const { officer } = await withOracleTransaction(async (connection) => {
-      const officer = await requireAssignedInvestigator(
-        connection,
-        session,
-        Number(caseId),
-      );
-
-      if (!officer) {
-        return { officer: null };
-      }
-
-      await unlinkRuleFromCase(connection, Number(caseId), Number(ruleId));
-
-      return { officer };
-    });
-
+    const numericCaseId = Number(caseId);
+    const officer = await requireAssignedInvestigatorWithFailover(session, numericCaseId);
     if (!officer) {
       return apiError("You are not authorized to modify this case.", 403);
     }
+
+    await unlinkRuleFromCaseWithFailover(numericCaseId, Number(ruleId));
 
     return NextResponse.json({ data: { removed: true } });
   } catch (error) {

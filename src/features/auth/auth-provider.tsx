@@ -14,6 +14,7 @@ signIn: (
   password: string,
 ) => Promise<SignInResult>;
   signOut: () => Promise<void>;
+  enterGuest: () => Promise<boolean>;
 };
 
 const AuthContext = createContext<AuthContextValue | null>(null);
@@ -124,7 +125,24 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setHydrated(true);
   }, []);
 
-  const value = useMemo<AuthContextValue>(() => ({ session, signedIn: Boolean(session), role: session?.role ?? null, hydrated, signIn, signOut }), [session, hydrated, signIn, signOut]);
+  const enterGuest = useCallback(async () => {
+    sessionBootstrap.current?.abort();
+    sessionBootstrap.current = null;
+    try {
+      const started = await fetch("/api/auth/guest", { method: "POST", credentials: "same-origin" });
+      if (!started.ok) return false;
+      const response = await fetch("/api/auth/session", { cache: "no-store", credentials: "same-origin" });
+      const body = await response.json().catch(() => ({})) as { data?: AuthSession | null };
+      if (!response.ok || !body.data) return false;
+      setSession(body.data);
+      setHydrated(true);
+      return true;
+    } catch {
+      return false;
+    }
+  }, []);
+
+  const value = useMemo<AuthContextValue>(() => ({ session, signedIn: Boolean(session), role: session?.role ?? null, hydrated, signIn, signOut, enterGuest }), [session, hydrated, signIn, signOut, enterGuest]);
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 

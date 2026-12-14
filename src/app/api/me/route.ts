@@ -2,12 +2,7 @@ import { NextResponse } from "next/server";
 
 import { apiError, logServerError } from "@/lib/api/responses";
 import { requireServerSession } from "@/lib/auth/server";
-import { withOracleConnection } from "@/lib/db/oracle";
-import {
-  getAccountProfile,
-  getAdminProfile,
-  getMobileNumbers,
-} from "@/lib/db/queries/current-user";
+import { getCurrentUserDetailsWithFailover } from "@/lib/db/failover/auth-repository";
 import type { CurrentUserProfile } from "@/data/contracts";
 
 export const runtime = "nodejs";
@@ -40,16 +35,7 @@ export async function GET() {
 
     const personId = Number(session.personId);
 
-    const [admin, account, mobileNumbers] = await withOracleConnection(
-      async (connection) => {
-        const [adminResult, accountResult, phoneResult] = await Promise.all([
-          getAdminProfile(connection, personId),
-          getAccountProfile(connection, personId),
-          getMobileNumbers(connection, personId),
-        ]);
-        return [adminResult, accountResult, phoneResult];
-      },
-    );
+    const { admin, account, mobileNumbers } = await getCurrentUserDetailsWithFailover(personId);
 
     const profile: CurrentUserProfile = {
       ...base,

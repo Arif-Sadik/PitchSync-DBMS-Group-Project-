@@ -154,7 +154,7 @@ function playerDashboardRows(record: PlayerPerformanceRecord): DashboardOverview
 }
 
 export async function getDashboardOverview(connection: Connection, role: RoleId, personId: number): Promise<DashboardOverviewData> {
-  if (role === "super-admin") return administrationDashboard(connection, true);
+  if (role === "super-admin" || role === "guest") return administrationDashboard(connection, true);
   if (role === "board-admin") return administrationDashboard(connection, false);
   if (role === "performance-manager") return performanceDashboard(connection);
   if (role === "match-official") return matchOfficialDashboard(connection);

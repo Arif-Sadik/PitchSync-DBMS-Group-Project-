@@ -91,6 +91,19 @@ export const navigationByRole: Record<RoleId, readonly NavigationItem[]> = {
     matches,
     { label: "Notifications", icon: Bell, disabled: true },
   ],
+  guest: [
+    { label: "Dashboard", href: "/guest/dashboard", icon: Gauge },
+    players,
+    teams,
+    tournaments,
+    matches,
+    performance,
+    complaints,
+    cases,
+    rulebook,
+    { label: "Reports", href: "/integrity/reports", icon: ChartNoAxesColumn },
+    { label: "Integrity Officers", href: "/super-admin/integrity-officers", icon: ShieldCheck },
+  ],
 };
 
 export const routeLabels: Record<string, string> = {
@@ -100,6 +113,8 @@ export const routeLabels: Record<string, string> = {
   "match-official": "Match Official",
   integrity: "Integrity",
   player: "Player",
+  guest: "Guest",
+  reports: "Reports",
   dashboard: "Dashboard",
   players: "Players",
   new: "Register Player",

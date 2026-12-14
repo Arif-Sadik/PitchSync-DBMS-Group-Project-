@@ -7,12 +7,14 @@ const allRoles: readonly RoleId[] = [
   "match-official",
   "integrity-officer",
   "player",
+  "guest",
 ];
 const managementRoles: readonly RoleId[] = ["super-admin", "board-admin", "performance-manager"];
 const registryEditors: readonly RoleId[] = ["super-admin", "board-admin"];
-const competitionRoles: readonly RoleId[] = ["super-admin", "board-admin", "performance-manager", "match-official", "player"];
-const performanceRoles: readonly RoleId[] = ["super-admin", "board-admin", "performance-manager", "player"];
-const integrityRoles: readonly RoleId[] = ["super-admin", "integrity-officer"];
+// Guests can open the same read-only pages as an administrator, but none of the edit/new pages.
+const competitionRoles: readonly RoleId[] = ["super-admin", "board-admin", "performance-manager", "match-official", "player", "guest"];
+const performanceRoles: readonly RoleId[] = ["super-admin", "board-admin", "performance-manager", "player", "guest"];
+const integrityRoles: readonly RoleId[] = ["super-admin", "integrity-officer", "guest"];
 const integrityManagerOnlyRoutes = [
   "/integrity/complaints",
   "/integrity/complaints/[complaintId]",
@@ -34,17 +36,18 @@ export const routeAccess: Readonly<Record<string, readonly RoleId[]>> = {
   "/match-official/dashboard": ["match-official"],
   "/integrity/dashboard": ["integrity-officer"],
   "/player/dashboard": ["player"],
-  "/players": [...managementRoles],
+  "/guest/dashboard": ["guest"],
+  "/players": [...managementRoles, "guest"],
   "/players/new": [...registryEditors],
-  "/players/[playerId]": [...managementRoles, "integrity-officer", "player"],
+  "/players/[playerId]": [...managementRoles, "integrity-officer", "player", "guest"],
   "/players/[playerId]/edit": [...registryEditors],
-  "/teams": [...managementRoles],
-  "/teams/[teamId]": [...managementRoles, "integrity-officer"],
-  "/tournaments": ["super-admin", "board-admin"],
-  "/tournaments/[tournamentId]": ["super-admin", "board-admin"],
+  "/teams": [...managementRoles, "guest"],
+  "/teams/[teamId]": [...managementRoles, "integrity-officer", "guest"],
+  "/tournaments": ["super-admin", "board-admin", "guest"],
+  "/tournaments/[tournamentId]": ["super-admin", "board-admin", "guest"],
   "/matches": [...competitionRoles],
   "/matches/[matchId]": [...competitionRoles],
-  "/performance/players": ["super-admin", "board-admin", "performance-manager"],
+  "/performance/players": ["super-admin", "board-admin", "performance-manager", "guest"],
   "/performance/players/[playerId]": [...performanceRoles],
   "/integrity/complaints": [...integrityRoles],
   "/integrity/complaints/[complaintId]": [...integrityRoles],
@@ -55,8 +58,9 @@ export const routeAccess: Readonly<Record<string, readonly RoleId[]>> = {
   "/integrity/reports": [...integrityRoles],
   "/profile": [...profileRoles],
   "/super-admin/integrity-officers": [
-  "super-admin",
-],
+    "super-admin",
+    "guest",
+  ],
 };
 
 const dynamicRoutePatterns: readonly [RegExp, string][] = [

@@ -3,12 +3,7 @@ import { z } from "zod";
 
 import { apiError, logServerError } from "@/lib/api/responses";
 import { requireIntegrityManager } from "@/lib/auth/server";
-import { withOracleTransaction } from "@/lib/db/oracle";
-import { reviewInvestigationFinding } from "@/lib/db/queries/integrity/04-findings/findings";
-import {
-  referCase,
-  transitionCaseStatus,
-} from "@/lib/db/queries/integrity/03-cases/case-lifecycle";
+import { reviewFindingWithFailover } from "@/lib/db/failover/integrity-repository";
 
 export const runtime = "nodejs";
 
@@ -80,43 +75,28 @@ export async function PATCH(
   }
 
   try {
-    const result = await withOracleTransaction(
-      async (connection) => {
-        const reviewed = await reviewInvestigationFinding(connection, {
-          caseId: Number(caseId),
-          playerId: Number(playerId),
-          reviewerId: Number(session.personId),
-          reviewStatus: parsed.data.reviewStatus,
-          managerComment,
-        });
+    const caseFollowUp =
+      parsed.data.caseAction === "refer"
+        ? ({ action: "refer", authority: authority! } as const)
+        : parsed.data.caseAction === "close"
+          ? ({ action: "close" } as const)
+          : undefined;
 
-        if (!reviewed) {
-          return { reviewed: false, caseAction: null as string | null };
-        }
-
-        if (parsed.data.caseAction === "refer") {
-          await referCase(
-            connection,
-            Number(caseId),
-            authority!,
-          );
-
-          return { reviewed: true, caseAction: "refer" };
-        }
-
-        if (parsed.data.caseAction === "close") {
-          await transitionCaseStatus(
-            connection,
-            Number(caseId),
-            "close",
-          );
-
-          return { reviewed: true, caseAction: "close" };
-        }
-
-        return { reviewed: true, caseAction: null };
+    const reviewed = await reviewFindingWithFailover(
+      {
+        caseId: Number(caseId),
+        playerId: Number(playerId),
+        reviewerId: Number(session.personId),
+        reviewStatus: parsed.data.reviewStatus,
+        managerComment,
       },
+      caseFollowUp,
     );
+
+    const result = {
+      reviewed,
+      caseAction: reviewed ? (caseFollowUp?.action ?? null) : null,
+    };
 
     if (!result.reviewed) {
       return apiError(

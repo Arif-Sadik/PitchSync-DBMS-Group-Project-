@@ -1,13 +1,12 @@
 import { NextResponse } from "next/server";
 import { apiError, logServerError } from "@/lib/api/responses";
-import { withOracleConnection } from "@/lib/db/oracle";
-import { listPlayerTeamOptions } from "@/lib/db/queries/players";
+import { listPlayerTeamOptionsWithFailover } from "@/lib/db/failover/players-repository";
 
 export const runtime = "nodejs";
 
 export async function GET() {
   try {
-    const data = await withOracleConnection(listPlayerTeamOptions);
+    const data = await listPlayerTeamOptionsWithFailover();
     return NextResponse.json({ data });
   } catch (error) {
     logServerError("player filter options", error);

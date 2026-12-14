@@ -3,12 +3,11 @@ import { z } from "zod";
 
 import { apiError, logServerError } from "@/lib/api/responses";
 import { getServerSession } from "@/lib/auth/server";
-import { requireAssignedInvestigator } from "@/lib/auth/integrity-access";
-import { withOracleTransaction } from "@/lib/db/oracle";
 import {
-  removeEvidence,
-  updateEvidence,
-} from "@/lib/db/queries/integrity/03-cases/case-evidence";
+  removeEvidenceWithFailover,
+  requireAssignedInvestigatorWithFailover,
+  updateEvidenceWithFailover,
+} from "@/lib/db/failover/integrity-repository";
 
 export const runtime = "nodejs";
 
@@ -37,28 +36,16 @@ export async function PATCH(
   }
 
   try {
-    const { officer } = await withOracleTransaction(async (connection) => {
-      const officer = await requireAssignedInvestigator(
-        connection,
-        session,
-        Number(caseId),
-      );
-
-      if (!officer) {
-        return { officer: null };
-      }
-
-      await updateEvidence(connection, Number(caseId), Number(evidenceNo), {
-        description: parsed.data.description,
-        collectedDate: parsed.data.collectedDate,
-      });
-
-      return { officer };
-    });
-
+    const numericCaseId = Number(caseId);
+    const officer = await requireAssignedInvestigatorWithFailover(session, numericCaseId);
     if (!officer) {
       return apiError("You are not authorized to modify this case.", 403);
     }
+
+    await updateEvidenceWithFailover(numericCaseId, Number(evidenceNo), {
+      description: parsed.data.description,
+      collectedDate: parsed.data.collectedDate,
+    });
 
     return NextResponse.json({ data: { updated: true } });
   } catch (error) {
@@ -79,25 +66,13 @@ export async function DELETE(
   }
 
   try {
-    const { officer } = await withOracleTransaction(async (connection) => {
-      const officer = await requireAssignedInvestigator(
-        connection,
-        session,
-        Number(caseId),
-      );
-
-      if (!officer) {
-        return { officer: null };
-      }
-
-      await removeEvidence(connection, Number(caseId), Number(evidenceNo));
-
-      return { officer };
-    });
-
+    const numericCaseId = Number(caseId);
+    const officer = await requireAssignedInvestigatorWithFailover(session, numericCaseId);
     if (!officer) {
       return apiError("You are not authorized to modify this case.", 403);
     }
+
+    await removeEvidenceWithFailover(numericCaseId, Number(evidenceNo));
 
     return NextResponse.json({ data: { removed: true } });
   } catch (error) {

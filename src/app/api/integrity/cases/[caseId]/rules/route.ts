@@ -3,9 +3,10 @@ import { z } from "zod";
 
 import { apiError, logServerError } from "@/lib/api/responses";
 import { getServerSession } from "@/lib/auth/server";
-import { requireAssignedInvestigator } from "@/lib/auth/integrity-access";
-import { withOracleTransaction } from "@/lib/db/oracle";
-import { linkRuleToCase } from "@/lib/db/queries/integrity/03-cases/case-rules";
+import {
+  linkRuleToCaseWithFailover,
+  requireAssignedInvestigatorWithFailover,
+} from "@/lib/db/failover/integrity-repository";
 
 export const runtime = "nodejs";
 
@@ -33,25 +34,13 @@ export async function POST(
   }
 
   try {
-    const { officer } = await withOracleTransaction(async (connection) => {
-      const officer = await requireAssignedInvestigator(
-        connection,
-        session,
-        Number(caseId),
-      );
-
-      if (!officer) {
-        return { officer: null };
-      }
-
-      await linkRuleToCase(connection, Number(caseId), parsed.data.ruleId);
-
-      return { officer };
-    });
-
+    const numericCaseId = Number(caseId);
+    const officer = await requireAssignedInvestigatorWithFailover(session, numericCaseId);
     if (!officer) {
       return apiError("You are not authorized to modify this case.", 403);
     }
+
+    await linkRuleToCaseWithFailover(numericCaseId, parsed.data.ruleId);
 
     return NextResponse.json({ data: { linked: true } });
   } catch (error) {

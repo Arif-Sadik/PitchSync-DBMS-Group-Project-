@@ -51,9 +51,14 @@ function getPoolAttributes(): PoolAttributes {
 }
 
 export function getOraclePool(): Promise<Pool> {
-  oracleGlobal.pitchsyncOraclePool ??= oracledb.createPool(
-    getPoolAttributes(),
-  );
+  if (!oracleGlobal.pitchsyncOraclePool) {
+    oracleGlobal.pitchsyncOraclePool = oracledb
+      .createPool(getPoolAttributes())
+      .catch((error) => {
+        oracleGlobal.pitchsyncOraclePool = undefined;
+        throw error;
+      });
+  }
 
   return oracleGlobal.pitchsyncOraclePool;
 }

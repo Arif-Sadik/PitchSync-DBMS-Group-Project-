@@ -6,14 +6,7 @@ import {
   logServerError,
 } from "@/lib/api/responses";
 import { requireServerSession } from "@/lib/auth/server";
-import { withOracleTransaction } from "@/lib/db/oracle";
-import {
-  findAssignableInvestigator,
-  getActiveIntegrityScope,
-  getActiveInvestigationCount,
-  reassignInvestigatorAssignments,
-  setIntegrityOfficerScope,
-} from "@/lib/db/queries/integrity/07-access/integrity-access";
+import { setIntegrityOfficerScopeWithFailover } from "@/lib/db/failover/integrity-repository";
 
 export const runtime = "nodejs";
 
@@ -71,81 +64,12 @@ export async function PATCH(
   const nextScope = parsed.data.scope;
 
   try {
-    const result = await withOracleTransaction(
-      async (connection) => {
-        const currentScope =
-          await getActiveIntegrityScope(
-            connection,
-            numericAdminId,
-          );
-
-        if (currentScope === nextScope) {
-          return { reassignedCount: 0 };
-        }
-
-        let reassignedCount = 0;
-
-        if (
-          currentScope === "INVESTIGATOR" &&
-          nextScope === "MANAGER"
-        ) {
-          const activeCount =
-            await getActiveInvestigationCount(
-              connection,
-              numericAdminId,
-            );
-
-          if (activeCount > 0) {
-            const replacementId =
-              parsed.data.replacementInvestigatorId;
-
-            if (!replacementId) {
-              throw new Error(
-                "Select an investigator to take over the active investigation assignments before changing this officer to Manager.",
-              );
-            }
-
-            if (
-              replacementId === numericAdminId
-            ) {
-              throw new Error(
-                "The replacement investigator must be a different officer.",
-              );
-            }
-
-            const eligible =
-              await findAssignableInvestigator(
-                connection,
-                replacementId,
-              );
-
-            if (!eligible) {
-              throw new Error(
-                "The selected investigator is not an assignable Investigator.",
-              );
-            }
-
-            reassignedCount =
-              await reassignInvestigatorAssignments(
-                connection,
-                numericAdminId,
-                replacementId,
-              );
-          }
-        }
-
-        await setIntegrityOfficerScope(
-          connection,
-          numericAdminId,
-          nextScope,
-
-          // no hard-coded 200001
-          Number(session.personId),
-        );
-
-        return { reassignedCount };
-      },
-    );
+    const result = await setIntegrityOfficerScopeWithFailover({
+      adminId: numericAdminId,
+      scope: nextScope,
+      assignedByAdminId: Number(session.personId),
+      replacementInvestigatorId: parsed.data.replacementInvestigatorId,
+    });
 
     return NextResponse.json({
       data: {

@@ -5,7 +5,11 @@ import {
   logServerError,
 } from "@/lib/api/responses";
 import { requireServerSession } from "@/lib/auth/server";
-import { withOracleConnection } from "@/lib/db/oracle";
+import {
+  mongoListAssignableInvestigators,
+  mongoListIntegrityOfficers,
+} from "@/lib/db/failover/mongo-integrity-readers";
+import { readWithFailover } from "@/lib/db/failover/route-helper";
 import {
   listAssignableInvestigators,
 } from "@/lib/db/queries/integrity/07-access/assignable-investigators";
@@ -16,6 +20,7 @@ export const runtime = "nodejs";
 export async function GET() {
   const session = await requireServerSession([
     "super-admin",
+    "guest",
   ]);
 
   if (!session) {
@@ -26,19 +31,21 @@ export async function GET() {
   }
 
   try {
-    const result = await withOracleConnection(
-      async (connection) => {
-        const officers = await listIntegrityOfficers(
-          connection,
-        );
-        const assignableInvestigators =
-          await listAssignableInvestigators(
-            connection,
-          );
-
+    const result = await readWithFailover({
+      label: "superAdmin.integrityOfficers",
+      oracle: async (connection) => {
+        const officers = await listIntegrityOfficers(connection);
+        const assignableInvestigators = await listAssignableInvestigators(connection);
         return { officers, assignableInvestigators };
       },
-    );
+      mongo: async (db) => {
+        const [officers, assignableInvestigators] = await Promise.all([
+          mongoListIntegrityOfficers(db),
+          mongoListAssignableInvestigators(db),
+        ]);
+        return { officers, assignableInvestigators };
+      },
+    });
 
     return NextResponse.json({
       data: result.officers,

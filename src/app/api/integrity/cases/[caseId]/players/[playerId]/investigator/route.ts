@@ -8,13 +8,8 @@ import {
 import {
   requireIntegrityManager,
 } from "@/lib/auth/server";
+import { assignInvestigatorWithFailover } from "@/lib/db/failover/integrity-repository";
 import { oracleErrorNumber } from "@/lib/db/oracle-error";
-import {
-  withOracleTransaction,
-} from "@/lib/db/oracle";
-import {
-  assignInvestigator,
-} from "@/lib/db/queries/integrity/03-cases/case-writes";
 
 export const runtime = "nodejs";
 
@@ -60,13 +55,11 @@ export async function PATCH(
   }
 
   try {
-    await withOracleTransaction((connection) =>
-      assignInvestigator(connection, {
-        caseId: Number(caseId),
-        playerId: Number(playerId),
-        investigatorId: parsed.data.investigatorId,
-      }),
-    );
+    await assignInvestigatorWithFailover({
+      caseId: Number(caseId),
+      playerId: Number(playerId),
+      investigatorId: parsed.data.investigatorId,
+    });
 
     return NextResponse.json({ data: { assigned: true } });
   } catch (error) {

@@ -2,8 +2,7 @@ import { NextResponse } from "next/server";
 
 import { apiError, logServerError } from "@/lib/api/responses";
 import { requireIntegrityManager } from "@/lib/auth/server";
-import { withOracleTransaction } from "@/lib/db/oracle";
-import { removePlayerFromCase } from "@/lib/db/queries/integrity/03-cases/case-players";
+import { removePlayerFromCaseWithFailover } from "@/lib/db/failover/integrity-repository";
 
 export const runtime = "nodejs";
 
@@ -24,13 +23,7 @@ export async function DELETE(
   }
 
   try {
-    await withOracleTransaction((connection) =>
-      removePlayerFromCase(
-        connection,
-        Number(caseId),
-        Number(playerId),
-      ),
-    );
+    await removePlayerFromCaseWithFailover(Number(caseId), Number(playerId));
 
     return NextResponse.json({ data: { removed: true } });
   } catch (error) {

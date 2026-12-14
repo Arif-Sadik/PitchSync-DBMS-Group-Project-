@@ -2,10 +2,11 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { paginationMetadata, paginationSchema } from "@/lib/api/pagination";
 import { apiError, logServerError } from "@/lib/api/responses";
-import { requireIntegrityManager } from "@/lib/auth/server";
-import { withOracleConnection, withOracleTransaction } from "@/lib/db/oracle";
+import { requireIntegrityManager, requireIntegrityManagerOrGuest } from "@/lib/auth/server";
+import { openIntegrityCaseWithFailover } from "@/lib/db/failover/integrity-repository";
+import { mongoListCases } from "@/lib/db/failover/mongo-integrity-readers";
+import { readWithFailover } from "@/lib/db/failover/route-helper";
 import { listCases } from "@/lib/db/queries/integrity/03-cases/case-registry";
-import { openIntegrityCase } from "@/lib/db/queries/integrity/03-cases/case-writes";
 import { oracleErrorNumber } from "@/lib/db/oracle-error";
 
 export const runtime = "nodejs";
@@ -19,7 +20,7 @@ const openCaseSchema = z.object({
 });
 
 export async function GET(request: Request) {
-  const session = await requireIntegrityManager();
+  const session = await requireIntegrityManagerOrGuest();
 
   if (!session) {
     return apiError("Integrity Manager access is required.", 403);
@@ -29,7 +30,11 @@ export async function GET(request: Request) {
   if (!parsed.success) return apiError("Invalid integrity case filters.", 400);
 
   try {
-    const result = await withOracleConnection((connection) => listCases(connection, parsed.data));
+    const result = await readWithFailover({
+      label: "integrity.cases.list",
+      oracle: (connection) => listCases(connection, parsed.data),
+      mongo: (db) => mongoListCases(db, parsed.data),
+    });
     return NextResponse.json({ data: result.data, pagination: paginationMetadata(parsed.data.page, parsed.data.pageSize, result.totalItems) });
   } catch (error) {
     logServerError("integrity case registry", error);
@@ -56,14 +61,12 @@ export async function POST(request: Request) {
   }
 
   try {
-    const caseId = await withOracleTransaction((connection) =>
-      openIntegrityCase(connection, {
-        complaintId: parsed.data.complaintId,
-        playerId: parsed.data.playerId,
-        involvementType: parsed.data.involvementType,
-        investigatorId: parsed.data.investigatorId,
-      }),
-    );
+    const caseId = await openIntegrityCaseWithFailover({
+      complaintId: parsed.data.complaintId,
+      playerId: parsed.data.playerId,
+      involvementType: parsed.data.involvementType,
+      investigatorId: parsed.data.investigatorId,
+    });
 
     return NextResponse.json(
       { data: { caseId: String(caseId) } },

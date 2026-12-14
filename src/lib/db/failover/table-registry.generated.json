@@ -1,0 +1,1994 @@
+{
+  "generatedFrom": [
+    "database/migrations/V003_create_final_schema.sql",
+    "database/migrations/V004__integrity_officer_access.sql",
+    "database/migrations/V005__investigation_finding.sql"
+  ],
+  "objectTypes": {
+    "address_type": [
+      "address_line",
+      "upazila_or_thana",
+      "district",
+      "division"
+    ],
+    "education_type": [
+      "degree_class",
+      "institute_or_board",
+      "result",
+      "subject"
+    ]
+  },
+  "tables": {
+    "admin": {
+      "name": "admin",
+      "columns": {
+        "person_id": {
+          "name": "person_id",
+          "kind": "number",
+          "notNull": false
+        },
+        "designation": {
+          "name": "designation",
+          "kind": "string",
+          "notNull": true
+        },
+        "department": {
+          "name": "department",
+          "kind": "string",
+          "notNull": true
+        },
+        "email": {
+          "name": "email",
+          "kind": "string",
+          "notNull": true
+        },
+        "joining_date": {
+          "name": "joining_date",
+          "kind": "date",
+          "notNull": true
+        },
+        "is_deleted": {
+          "name": "is_deleted",
+          "kind": "number",
+          "notNull": true,
+          "defaultValue": 0
+        }
+      },
+      "primaryKey": [
+        "person_id"
+      ],
+      "foreignKeys": [
+        {
+          "columns": [
+            "person_id"
+          ],
+          "refTable": "person",
+          "refColumns": [
+            "person_id"
+          ]
+        }
+      ],
+      "uniques": [
+        [
+          "email"
+        ]
+      ]
+    },
+    "audit_log": {
+      "name": "audit_log",
+      "columns": {
+        "audit_id": {
+          "name": "audit_id",
+          "kind": "number",
+          "notNull": false,
+          "identity": true
+        },
+        "actor_person_id": {
+          "name": "actor_person_id",
+          "kind": "number",
+          "notNull": false
+        },
+        "entity_name": {
+          "name": "entity_name",
+          "kind": "string",
+          "notNull": true
+        },
+        "record_identifier": {
+          "name": "record_identifier",
+          "kind": "string",
+          "notNull": true
+        },
+        "operation": {
+          "name": "operation",
+          "kind": "string",
+          "notNull": true
+        },
+        "action_timestamp": {
+          "name": "action_timestamp",
+          "kind": "timestamp",
+          "notNull": true,
+          "defaultNow": "timestamp"
+        },
+        "old_values": {
+          "name": "old_values",
+          "kind": "string",
+          "notNull": false
+        },
+        "new_values": {
+          "name": "new_values",
+          "kind": "string",
+          "notNull": false
+        },
+        "is_deleted": {
+          "name": "is_deleted",
+          "kind": "number",
+          "notNull": true,
+          "defaultValue": 0
+        }
+      },
+      "primaryKey": [
+        "audit_id"
+      ],
+      "foreignKeys": [
+        {
+          "columns": [
+            "actor_person_id"
+          ],
+          "refTable": "person",
+          "refColumns": [
+            "person_id"
+          ]
+        }
+      ],
+      "uniques": []
+    },
+    "batting_performance": {
+      "name": "batting_performance",
+      "columns": {
+        "bat_stat_id": {
+          "name": "bat_stat_id",
+          "kind": "number",
+          "notNull": false,
+          "identity": true
+        },
+        "bat_summary_id": {
+          "name": "bat_summary_id",
+          "kind": "number",
+          "notNull": true
+        },
+        "match_id": {
+          "name": "match_id",
+          "kind": "number",
+          "notNull": true
+        },
+        "runs_scored": {
+          "name": "runs_scored",
+          "kind": "number",
+          "notNull": true
+        },
+        "balls_faced": {
+          "name": "balls_faced",
+          "kind": "number",
+          "notNull": true
+        },
+        "strike_rate": {
+          "name": "strike_rate",
+          "kind": "number",
+          "notNull": true
+        },
+        "dismissal_type": {
+          "name": "dismissal_type",
+          "kind": "string",
+          "notNull": false
+        },
+        "is_deleted": {
+          "name": "is_deleted",
+          "kind": "number",
+          "notNull": true,
+          "defaultValue": 0
+        }
+      },
+      "primaryKey": [
+        "bat_stat_id"
+      ],
+      "foreignKeys": [
+        {
+          "columns": [
+            "bat_summary_id"
+          ],
+          "refTable": "batting_summary",
+          "refColumns": [
+            "bat_summary_id"
+          ]
+        },
+        {
+          "columns": [
+            "match_id"
+          ],
+          "refTable": "match",
+          "refColumns": [
+            "match_id"
+          ]
+        }
+      ],
+      "uniques": [
+        [
+          "match_id",
+          "bat_summary_id"
+        ]
+      ]
+    },
+    "batting_summary": {
+      "name": "batting_summary",
+      "columns": {
+        "bat_summary_id": {
+          "name": "bat_summary_id",
+          "kind": "number",
+          "notNull": false,
+          "identity": true
+        },
+        "record_id": {
+          "name": "record_id",
+          "kind": "number",
+          "notNull": true
+        },
+        "total_runs": {
+          "name": "total_runs",
+          "kind": "number",
+          "notNull": true
+        },
+        "batting_avg": {
+          "name": "batting_avg",
+          "kind": "number",
+          "notNull": true
+        },
+        "strike_rate": {
+          "name": "strike_rate",
+          "kind": "number",
+          "notNull": true
+        },
+        "highest_score": {
+          "name": "highest_score",
+          "kind": "number",
+          "notNull": true
+        },
+        "format": {
+          "name": "format",
+          "kind": "string",
+          "notNull": true
+        },
+        "is_deleted": {
+          "name": "is_deleted",
+          "kind": "number",
+          "notNull": true,
+          "defaultValue": 0
+        }
+      },
+      "primaryKey": [
+        "bat_summary_id"
+      ],
+      "foreignKeys": [
+        {
+          "columns": [
+            "record_id"
+          ],
+          "refTable": "career_record",
+          "refColumns": [
+            "record_id"
+          ]
+        }
+      ],
+      "uniques": [
+        [
+          "record_id",
+          "format"
+        ]
+      ]
+    },
+    "bowling_performance": {
+      "name": "bowling_performance",
+      "columns": {
+        "bowl_stat_id": {
+          "name": "bowl_stat_id",
+          "kind": "number",
+          "notNull": false,
+          "identity": true
+        },
+        "bowl_summary_id": {
+          "name": "bowl_summary_id",
+          "kind": "number",
+          "notNull": true
+        },
+        "match_id": {
+          "name": "match_id",
+          "kind": "number",
+          "notNull": true
+        },
+        "wickets_taken": {
+          "name": "wickets_taken",
+          "kind": "number",
+          "notNull": true
+        },
+        "balls_bowled": {
+          "name": "balls_bowled",
+          "kind": "number",
+          "notNull": true
+        },
+        "runs_conceded": {
+          "name": "runs_conceded",
+          "kind": "number",
+          "notNull": true
+        },
+        "economy_rate": {
+          "name": "economy_rate",
+          "kind": "number",
+          "notNull": true
+        },
+        "is_deleted": {
+          "name": "is_deleted",
+          "kind": "number",
+          "notNull": true,
+          "defaultValue": 0
+        }
+      },
+      "primaryKey": [
+        "bowl_stat_id"
+      ],
+      "foreignKeys": [
+        {
+          "columns": [
+            "bowl_summary_id"
+          ],
+          "refTable": "bowling_summary",
+          "refColumns": [
+            "bowl_summary_id"
+          ]
+        },
+        {
+          "columns": [
+            "match_id"
+          ],
+          "refTable": "match",
+          "refColumns": [
+            "match_id"
+          ]
+        }
+      ],
+      "uniques": [
+        [
+          "match_id",
+          "bowl_summary_id"
+        ]
+      ]
+    },
+    "bowling_summary": {
+      "name": "bowling_summary",
+      "columns": {
+        "bowl_summary_id": {
+          "name": "bowl_summary_id",
+          "kind": "number",
+          "notNull": false,
+          "identity": true
+        },
+        "record_id": {
+          "name": "record_id",
+          "kind": "number",
+          "notNull": true
+        },
+        "total_wickets": {
+          "name": "total_wickets",
+          "kind": "number",
+          "notNull": true
+        },
+        "bowling_avg": {
+          "name": "bowling_avg",
+          "kind": "number",
+          "notNull": true
+        },
+        "best_bowling_figures": {
+          "name": "best_bowling_figures",
+          "kind": "string",
+          "notNull": true
+        },
+        "economy_rate": {
+          "name": "economy_rate",
+          "kind": "number",
+          "notNull": true
+        },
+        "format": {
+          "name": "format",
+          "kind": "string",
+          "notNull": true
+        },
+        "is_deleted": {
+          "name": "is_deleted",
+          "kind": "number",
+          "notNull": true,
+          "defaultValue": 0
+        }
+      },
+      "primaryKey": [
+        "bowl_summary_id"
+      ],
+      "foreignKeys": [
+        {
+          "columns": [
+            "record_id"
+          ],
+          "refTable": "career_record",
+          "refColumns": [
+            "record_id"
+          ]
+        }
+      ],
+      "uniques": [
+        [
+          "record_id",
+          "format"
+        ]
+      ]
+    },
+    "career_record": {
+      "name": "career_record",
+      "columns": {
+        "record_id": {
+          "name": "record_id",
+          "kind": "number",
+          "notNull": false,
+          "identity": true
+        },
+        "person_id": {
+          "name": "person_id",
+          "kind": "number",
+          "notNull": true
+        },
+        "team_id": {
+          "name": "team_id",
+          "kind": "number",
+          "notNull": true
+        },
+        "tier_level": {
+          "name": "tier_level",
+          "kind": "string",
+          "notNull": true
+        },
+        "location_type": {
+          "name": "location_type",
+          "kind": "string",
+          "notNull": true
+        },
+        "matches_played": {
+          "name": "matches_played",
+          "kind": "number",
+          "notNull": true,
+          "defaultValue": 0
+        },
+        "start_date": {
+          "name": "start_date",
+          "kind": "date",
+          "notNull": true
+        },
+        "end_date": {
+          "name": "end_date",
+          "kind": "date",
+          "notNull": false
+        },
+        "is_deleted": {
+          "name": "is_deleted",
+          "kind": "number",
+          "notNull": true,
+          "defaultValue": 0
+        }
+      },
+      "primaryKey": [
+        "record_id"
+      ],
+      "foreignKeys": [
+        {
+          "columns": [
+            "person_id"
+          ],
+          "refTable": "player",
+          "refColumns": [
+            "person_id"
+          ]
+        },
+        {
+          "columns": [
+            "team_id"
+          ],
+          "refTable": "team",
+          "refColumns": [
+            "team_id"
+          ]
+        }
+      ],
+      "uniques": []
+    },
+    "case_record": {
+      "name": "case_record",
+      "columns": {
+        "case_id": {
+          "name": "case_id",
+          "kind": "number",
+          "notNull": false,
+          "sequence": "seq_case_record"
+        },
+        "status": {
+          "name": "status",
+          "kind": "string",
+          "notNull": true,
+          "defaultValue": "OPEN"
+        },
+        "involvement_type": {
+          "name": "involvement_type",
+          "kind": "string",
+          "notNull": false
+        },
+        "date_opened": {
+          "name": "date_opened",
+          "kind": "date",
+          "notNull": true,
+          "defaultNow": "date"
+        },
+        "referral_status": {
+          "name": "referral_status",
+          "kind": "string",
+          "notNull": true,
+          "defaultValue": "NOT_REFERRED"
+        },
+        "referred_to_authority": {
+          "name": "referred_to_authority",
+          "kind": "string",
+          "notNull": false
+        },
+        "is_deleted": {
+          "name": "is_deleted",
+          "kind": "number",
+          "notNull": true,
+          "defaultValue": 0
+        }
+      },
+      "primaryKey": [
+        "case_id"
+      ],
+      "foreignKeys": [],
+      "uniques": []
+    },
+    "complaint": {
+      "name": "complaint",
+      "columns": {
+        "complaint_id": {
+          "name": "complaint_id",
+          "kind": "number",
+          "notNull": false,
+          "sequence": "seq_complaint"
+        },
+        "source_type": {
+          "name": "source_type",
+          "kind": "string",
+          "notNull": true
+        },
+        "date_received": {
+          "name": "date_received",
+          "kind": "date",
+          "notNull": true,
+          "defaultNow": "date"
+        },
+        "description": {
+          "name": "description",
+          "kind": "string",
+          "notNull": true
+        },
+        "misconduct_type": {
+          "name": "misconduct_type",
+          "kind": "string",
+          "notNull": false
+        },
+        "is_deleted": {
+          "name": "is_deleted",
+          "kind": "number",
+          "notNull": true,
+          "defaultValue": 0
+        }
+      },
+      "primaryKey": [
+        "complaint_id"
+      ],
+      "foreignKeys": [],
+      "uniques": []
+    },
+    "evidence": {
+      "name": "evidence",
+      "columns": {
+        "case_id": {
+          "name": "case_id",
+          "kind": "number",
+          "notNull": false
+        },
+        "evidence_no": {
+          "name": "evidence_no",
+          "kind": "number",
+          "notNull": false
+        },
+        "description": {
+          "name": "description",
+          "kind": "string",
+          "notNull": true
+        },
+        "collected_date": {
+          "name": "collected_date",
+          "kind": "date",
+          "notNull": true
+        },
+        "is_deleted": {
+          "name": "is_deleted",
+          "kind": "number",
+          "notNull": true,
+          "defaultValue": 0
+        }
+      },
+      "primaryKey": [
+        "case_id",
+        "evidence_no"
+      ],
+      "foreignKeys": [
+        {
+          "columns": [
+            "case_id"
+          ],
+          "refTable": "case_record",
+          "refColumns": [
+            "case_id"
+          ]
+        }
+      ],
+      "uniques": []
+    },
+    "fielding_performance": {
+      "name": "fielding_performance",
+      "columns": {
+        "field_stat_id": {
+          "name": "field_stat_id",
+          "kind": "number",
+          "notNull": false,
+          "identity": true
+        },
+        "field_summary_id": {
+          "name": "field_summary_id",
+          "kind": "number",
+          "notNull": true
+        },
+        "match_id": {
+          "name": "match_id",
+          "kind": "number",
+          "notNull": true
+        },
+        "catches": {
+          "name": "catches",
+          "kind": "number",
+          "notNull": true
+        },
+        "stumpings": {
+          "name": "stumpings",
+          "kind": "number",
+          "notNull": true
+        },
+        "runs_out_direct": {
+          "name": "runs_out_direct",
+          "kind": "number",
+          "notNull": true
+        },
+        "byes_conceded": {
+          "name": "byes_conceded",
+          "kind": "number",
+          "notNull": true
+        },
+        "is_deleted": {
+          "name": "is_deleted",
+          "kind": "number",
+          "notNull": true,
+          "defaultValue": 0
+        }
+      },
+      "primaryKey": [
+        "field_stat_id"
+      ],
+      "foreignKeys": [
+        {
+          "columns": [
+            "field_summary_id"
+          ],
+          "refTable": "fielding_summary",
+          "refColumns": [
+            "field_summary_id"
+          ]
+        },
+        {
+          "columns": [
+            "match_id"
+          ],
+          "refTable": "match",
+          "refColumns": [
+            "match_id"
+          ]
+        }
+      ],
+      "uniques": [
+        [
+          "match_id",
+          "field_summary_id"
+        ]
+      ]
+    },
+    "fielding_summary": {
+      "name": "fielding_summary",
+      "columns": {
+        "field_summary_id": {
+          "name": "field_summary_id",
+          "kind": "number",
+          "notNull": false,
+          "identity": true
+        },
+        "record_id": {
+          "name": "record_id",
+          "kind": "number",
+          "notNull": true
+        },
+        "total_catches": {
+          "name": "total_catches",
+          "kind": "number",
+          "notNull": true
+        },
+        "total_stumpings": {
+          "name": "total_stumpings",
+          "kind": "number",
+          "notNull": true
+        },
+        "total_runouts": {
+          "name": "total_runouts",
+          "kind": "number",
+          "notNull": true
+        },
+        "most_dismissals_in_match": {
+          "name": "most_dismissals_in_match",
+          "kind": "number",
+          "notNull": true
+        },
+        "format": {
+          "name": "format",
+          "kind": "string",
+          "notNull": true
+        },
+        "is_deleted": {
+          "name": "is_deleted",
+          "kind": "number",
+          "notNull": true,
+          "defaultValue": 0
+        }
+      },
+      "primaryKey": [
+        "field_summary_id"
+      ],
+      "foreignKeys": [
+        {
+          "columns": [
+            "record_id"
+          ],
+          "refTable": "career_record",
+          "refColumns": [
+            "record_id"
+          ]
+        }
+      ],
+      "uniques": [
+        [
+          "record_id",
+          "format"
+        ]
+      ]
+    },
+    "includes": {
+      "name": "includes",
+      "columns": {
+        "match_id": {
+          "name": "match_id",
+          "kind": "number",
+          "notNull": false
+        },
+        "team_id": {
+          "name": "team_id",
+          "kind": "number",
+          "notNull": false
+        },
+        "is_deleted": {
+          "name": "is_deleted",
+          "kind": "number",
+          "notNull": true,
+          "defaultValue": 0
+        }
+      },
+      "primaryKey": [
+        "match_id",
+        "team_id"
+      ],
+      "foreignKeys": [
+        {
+          "columns": [
+            "match_id"
+          ],
+          "refTable": "match",
+          "refColumns": [
+            "match_id"
+          ]
+        },
+        {
+          "columns": [
+            "team_id"
+          ],
+          "refTable": "team",
+          "refColumns": [
+            "team_id"
+          ]
+        }
+      ],
+      "uniques": []
+    },
+    "integrity_officer_access": {
+      "name": "integrity_officer_access",
+      "columns": {
+        "admin_id": {
+          "name": "admin_id",
+          "kind": "number",
+          "notNull": false
+        },
+        "access_scope": {
+          "name": "access_scope",
+          "kind": "string",
+          "notNull": true
+        },
+        "assigned_by_admin_id": {
+          "name": "assigned_by_admin_id",
+          "kind": "number",
+          "notNull": false
+        },
+        "assigned_at": {
+          "name": "assigned_at",
+          "kind": "timestamp",
+          "notNull": true,
+          "defaultNow": "timestamp"
+        },
+        "is_deleted": {
+          "name": "is_deleted",
+          "kind": "number",
+          "notNull": true,
+          "defaultValue": 0
+        }
+      },
+      "primaryKey": [
+        "admin_id"
+      ],
+      "foreignKeys": [
+        {
+          "columns": [
+            "admin_id"
+          ],
+          "refTable": "admin",
+          "refColumns": [
+            "person_id"
+          ]
+        },
+        {
+          "columns": [
+            "assigned_by_admin_id"
+          ],
+          "refTable": "admin",
+          "refColumns": [
+            "person_id"
+          ]
+        }
+      ],
+      "uniques": []
+    },
+    "investigates": {
+      "name": "investigates",
+      "columns": {
+        "person_id": {
+          "name": "person_id",
+          "kind": "number",
+          "notNull": false
+        },
+        "case_id": {
+          "name": "case_id",
+          "kind": "number",
+          "notNull": false
+        },
+        "admin_id": {
+          "name": "admin_id",
+          "kind": "number",
+          "notNull": true
+        },
+        "is_deleted": {
+          "name": "is_deleted",
+          "kind": "number",
+          "notNull": true,
+          "defaultValue": 0
+        }
+      },
+      "primaryKey": [
+        "person_id",
+        "case_id"
+      ],
+      "foreignKeys": [
+        {
+          "columns": [
+            "person_id",
+            "case_id"
+          ],
+          "refTable": "involves_in",
+          "refColumns": [
+            "person_id",
+            "case_id"
+          ]
+        },
+        {
+          "columns": [
+            "admin_id"
+          ],
+          "refTable": "admin",
+          "refColumns": [
+            "person_id"
+          ]
+        }
+      ],
+      "uniques": []
+    },
+    "investigation_finding": {
+      "name": "investigation_finding",
+      "columns": {
+        "person_id": {
+          "name": "person_id",
+          "kind": "number",
+          "notNull": false
+        },
+        "case_id": {
+          "name": "case_id",
+          "kind": "number",
+          "notNull": false
+        },
+        "submitted_by_admin_id": {
+          "name": "submitted_by_admin_id",
+          "kind": "number",
+          "notNull": true
+        },
+        "conclusion": {
+          "name": "conclusion",
+          "kind": "string",
+          "notNull": true
+        },
+        "finding_description": {
+          "name": "finding_description",
+          "kind": "string",
+          "notNull": true
+        },
+        "recommendation": {
+          "name": "recommendation",
+          "kind": "string",
+          "notNull": true
+        },
+        "submitted_at": {
+          "name": "submitted_at",
+          "kind": "timestamp",
+          "notNull": true,
+          "defaultNow": "timestamp"
+        },
+        "review_status": {
+          "name": "review_status",
+          "kind": "string",
+          "notNull": true,
+          "defaultValue": "PENDING"
+        },
+        "reviewed_by_admin_id": {
+          "name": "reviewed_by_admin_id",
+          "kind": "number",
+          "notNull": false
+        },
+        "reviewed_at": {
+          "name": "reviewed_at",
+          "kind": "timestamp",
+          "notNull": false
+        },
+        "manager_comment": {
+          "name": "manager_comment",
+          "kind": "string",
+          "notNull": false
+        },
+        "is_deleted": {
+          "name": "is_deleted",
+          "kind": "number",
+          "notNull": true,
+          "defaultValue": 0
+        }
+      },
+      "primaryKey": [
+        "person_id",
+        "case_id"
+      ],
+      "foreignKeys": [
+        {
+          "columns": [
+            "person_id",
+            "case_id"
+          ],
+          "refTable": "investigates",
+          "refColumns": [
+            "person_id",
+            "case_id"
+          ]
+        },
+        {
+          "columns": [
+            "submitted_by_admin_id"
+          ],
+          "refTable": "admin",
+          "refColumns": [
+            "person_id"
+          ]
+        },
+        {
+          "columns": [
+            "reviewed_by_admin_id"
+          ],
+          "refTable": "admin",
+          "refColumns": [
+            "person_id"
+          ]
+        }
+      ],
+      "uniques": []
+    },
+    "involves_in": {
+      "name": "involves_in",
+      "columns": {
+        "person_id": {
+          "name": "person_id",
+          "kind": "number",
+          "notNull": false
+        },
+        "case_id": {
+          "name": "case_id",
+          "kind": "number",
+          "notNull": false
+        },
+        "is_deleted": {
+          "name": "is_deleted",
+          "kind": "number",
+          "notNull": true,
+          "defaultValue": 0
+        }
+      },
+      "primaryKey": [
+        "person_id",
+        "case_id"
+      ],
+      "foreignKeys": [
+        {
+          "columns": [
+            "person_id"
+          ],
+          "refTable": "player",
+          "refColumns": [
+            "person_id"
+          ]
+        },
+        {
+          "columns": [
+            "case_id"
+          ],
+          "refTable": "case_record",
+          "refColumns": [
+            "case_id"
+          ]
+        }
+      ],
+      "uniques": []
+    },
+    "match": {
+      "name": "match",
+      "columns": {
+        "match_id": {
+          "name": "match_id",
+          "kind": "number",
+          "notNull": false,
+          "sequence": "seq_match"
+        },
+        "tournament_id": {
+          "name": "tournament_id",
+          "kind": "number",
+          "notNull": true
+        },
+        "match_date": {
+          "name": "match_date",
+          "kind": "date",
+          "notNull": true
+        },
+        "venue": {
+          "name": "venue",
+          "kind": "string",
+          "notNull": true
+        },
+        "match_format": {
+          "name": "match_format",
+          "kind": "string",
+          "notNull": true
+        },
+        "match_status": {
+          "name": "match_status",
+          "kind": "string",
+          "notNull": true,
+          "defaultValue": "SCHEDULED"
+        },
+        "result": {
+          "name": "result",
+          "kind": "string",
+          "notNull": false
+        },
+        "winner_team_id": {
+          "name": "winner_team_id",
+          "kind": "number",
+          "notNull": false
+        },
+        "is_deleted": {
+          "name": "is_deleted",
+          "kind": "number",
+          "notNull": true,
+          "defaultValue": 0
+        }
+      },
+      "primaryKey": [
+        "match_id"
+      ],
+      "foreignKeys": [
+        {
+          "columns": [
+            "tournament_id"
+          ],
+          "refTable": "tournament",
+          "refColumns": [
+            "tournament_id"
+          ]
+        },
+        {
+          "columns": [
+            "winner_team_id"
+          ],
+          "refTable": "team",
+          "refColumns": [
+            "team_id"
+          ]
+        }
+      ],
+      "uniques": []
+    },
+    "mentors": {
+      "name": "mentors",
+      "columns": {
+        "junior_id": {
+          "name": "junior_id",
+          "kind": "number",
+          "notNull": false
+        },
+        "mentor_id": {
+          "name": "mentor_id",
+          "kind": "number",
+          "notNull": true
+        },
+        "mentor_since": {
+          "name": "mentor_since",
+          "kind": "date",
+          "notNull": false
+        },
+        "mentor_until": {
+          "name": "mentor_until",
+          "kind": "date",
+          "notNull": false
+        },
+        "is_deleted": {
+          "name": "is_deleted",
+          "kind": "number",
+          "notNull": true,
+          "defaultValue": 0
+        }
+      },
+      "primaryKey": [
+        "junior_id",
+        "mentor_since"
+      ],
+      "foreignKeys": [
+        {
+          "columns": [
+            "junior_id"
+          ],
+          "refTable": "player",
+          "refColumns": [
+            "person_id"
+          ]
+        },
+        {
+          "columns": [
+            "mentor_id"
+          ],
+          "refTable": "player",
+          "refColumns": [
+            "person_id"
+          ]
+        }
+      ],
+      "uniques": []
+    },
+    "observes": {
+      "name": "observes",
+      "columns": {
+        "admin_id": {
+          "name": "admin_id",
+          "kind": "number",
+          "notNull": false
+        },
+        "player_id": {
+          "name": "player_id",
+          "kind": "number",
+          "notNull": false
+        },
+        "match_id": {
+          "name": "match_id",
+          "kind": "number",
+          "notNull": false
+        },
+        "observation_date": {
+          "name": "observation_date",
+          "kind": "date",
+          "notNull": false
+        },
+        "remarks": {
+          "name": "remarks",
+          "kind": "string",
+          "notNull": false
+        },
+        "is_deleted": {
+          "name": "is_deleted",
+          "kind": "number",
+          "notNull": true,
+          "defaultValue": 0
+        }
+      },
+      "primaryKey": [
+        "admin_id",
+        "player_id",
+        "match_id",
+        "observation_date"
+      ],
+      "foreignKeys": [
+        {
+          "columns": [
+            "admin_id"
+          ],
+          "refTable": "admin",
+          "refColumns": [
+            "person_id"
+          ]
+        },
+        {
+          "columns": [
+            "player_id"
+          ],
+          "refTable": "player",
+          "refColumns": [
+            "person_id"
+          ]
+        },
+        {
+          "columns": [
+            "match_id"
+          ],
+          "refTable": "match",
+          "refColumns": [
+            "match_id"
+          ]
+        }
+      ],
+      "uniques": []
+    },
+    "person": {
+      "name": "person",
+      "columns": {
+        "person_id": {
+          "name": "person_id",
+          "kind": "number",
+          "notNull": false
+        },
+        "first_name": {
+          "name": "first_name",
+          "kind": "string",
+          "notNull": true
+        },
+        "last_name": {
+          "name": "last_name",
+          "kind": "string",
+          "notNull": true
+        },
+        "dob": {
+          "name": "dob",
+          "kind": "date",
+          "notNull": true
+        },
+        "present_address": {
+          "name": "present_address",
+          "kind": "object",
+          "objectType": "address_type",
+          "attributes": [
+            "address_line",
+            "upazila_or_thana",
+            "district",
+            "division"
+          ],
+          "notNull": false
+        },
+        "permanent_address": {
+          "name": "permanent_address",
+          "kind": "object",
+          "objectType": "address_type",
+          "attributes": [
+            "address_line",
+            "upazila_or_thana",
+            "district",
+            "division"
+          ],
+          "notNull": false
+        },
+        "is_deleted": {
+          "name": "is_deleted",
+          "kind": "number",
+          "notNull": true,
+          "defaultValue": 0
+        }
+      },
+      "primaryKey": [
+        "person_id"
+      ],
+      "foreignKeys": [],
+      "uniques": []
+    },
+    "person_phone": {
+      "name": "person_phone",
+      "columns": {
+        "person_id": {
+          "name": "person_id",
+          "kind": "number",
+          "notNull": false
+        },
+        "phone": {
+          "name": "phone",
+          "kind": "string",
+          "notNull": false
+        },
+        "is_deleted": {
+          "name": "is_deleted",
+          "kind": "number",
+          "notNull": true,
+          "defaultValue": 0
+        }
+      },
+      "primaryKey": [
+        "person_id",
+        "phone"
+      ],
+      "foreignKeys": [
+        {
+          "columns": [
+            "person_id"
+          ],
+          "refTable": "person",
+          "refColumns": [
+            "person_id"
+          ]
+        }
+      ],
+      "uniques": []
+    },
+    "player": {
+      "name": "player",
+      "columns": {
+        "person_id": {
+          "name": "person_id",
+          "kind": "number",
+          "notNull": false
+        },
+        "player_role": {
+          "name": "player_role",
+          "kind": "string",
+          "notNull": true
+        },
+        "gender": {
+          "name": "gender",
+          "kind": "string",
+          "notNull": true
+        },
+        "family_background": {
+          "name": "family_background",
+          "kind": "string",
+          "notNull": false
+        },
+        "is_deleted": {
+          "name": "is_deleted",
+          "kind": "number",
+          "notNull": true,
+          "defaultValue": 0
+        }
+      },
+      "primaryKey": [
+        "person_id"
+      ],
+      "foreignKeys": [
+        {
+          "columns": [
+            "person_id"
+          ],
+          "refTable": "person",
+          "refColumns": [
+            "person_id"
+          ]
+        }
+      ],
+      "uniques": []
+    },
+    "player_achievement": {
+      "name": "player_achievement",
+      "columns": {
+        "person_id": {
+          "name": "person_id",
+          "kind": "number",
+          "notNull": false
+        },
+        "achievement": {
+          "name": "achievement",
+          "kind": "string",
+          "notNull": false
+        },
+        "is_deleted": {
+          "name": "is_deleted",
+          "kind": "number",
+          "notNull": true,
+          "defaultValue": 0
+        }
+      },
+      "primaryKey": [
+        "person_id",
+        "achievement"
+      ],
+      "foreignKeys": [
+        {
+          "columns": [
+            "person_id"
+          ],
+          "refTable": "player",
+          "refColumns": [
+            "person_id"
+          ]
+        }
+      ],
+      "uniques": []
+    },
+    "player_education": {
+      "name": "player_education",
+      "columns": {
+        "person_id": {
+          "name": "person_id",
+          "kind": "number",
+          "notNull": false
+        },
+        "education_no": {
+          "name": "education_no",
+          "kind": "number",
+          "notNull": false
+        },
+        "education_info": {
+          "name": "education_info",
+          "kind": "object",
+          "objectType": "education_type",
+          "attributes": [
+            "degree_class",
+            "institute_or_board",
+            "result",
+            "subject"
+          ],
+          "notNull": true
+        },
+        "is_deleted": {
+          "name": "is_deleted",
+          "kind": "number",
+          "notNull": true,
+          "defaultValue": 0
+        }
+      },
+      "primaryKey": [
+        "person_id",
+        "education_no"
+      ],
+      "foreignKeys": [
+        {
+          "columns": [
+            "person_id"
+          ],
+          "refTable": "player",
+          "refColumns": [
+            "person_id"
+          ]
+        }
+      ],
+      "uniques": []
+    },
+    "player_fitness": {
+      "name": "player_fitness",
+      "columns": {
+        "fitness_record_id": {
+          "name": "fitness_record_id",
+          "kind": "number",
+          "notNull": false,
+          "identity": true
+        },
+        "person_id": {
+          "name": "person_id",
+          "kind": "number",
+          "notNull": true
+        },
+        "injury_status": {
+          "name": "injury_status",
+          "kind": "string",
+          "notNull": true
+        },
+        "recovery_status": {
+          "name": "recovery_status",
+          "kind": "string",
+          "notNull": false
+        },
+        "expected_return_date": {
+          "name": "expected_return_date",
+          "kind": "date",
+          "notNull": false
+        },
+        "fitness_clearance": {
+          "name": "fitness_clearance",
+          "kind": "string",
+          "notNull": true,
+          "defaultValue": "N"
+        },
+        "training_available": {
+          "name": "training_available",
+          "kind": "string",
+          "notNull": true,
+          "defaultValue": "N"
+        },
+        "match_available": {
+          "name": "match_available",
+          "kind": "string",
+          "notNull": true,
+          "defaultValue": "N"
+        },
+        "recorded_date": {
+          "name": "recorded_date",
+          "kind": "date",
+          "notNull": true,
+          "defaultNow": "date"
+        },
+        "updated_by": {
+          "name": "updated_by",
+          "kind": "number",
+          "notNull": true
+        },
+        "is_deleted": {
+          "name": "is_deleted",
+          "kind": "number",
+          "notNull": true,
+          "defaultValue": 0
+        }
+      },
+      "primaryKey": [
+        "fitness_record_id"
+      ],
+      "foreignKeys": [
+        {
+          "columns": [
+            "person_id"
+          ],
+          "refTable": "player",
+          "refColumns": [
+            "person_id"
+          ]
+        },
+        {
+          "columns": [
+            "updated_by"
+          ],
+          "refTable": "admin",
+          "refColumns": [
+            "person_id"
+          ]
+        }
+      ],
+      "uniques": []
+    },
+    "plays_for": {
+      "name": "plays_for",
+      "columns": {
+        "person_id": {
+          "name": "person_id",
+          "kind": "number",
+          "notNull": false
+        },
+        "team_id": {
+          "name": "team_id",
+          "kind": "number",
+          "notNull": false
+        },
+        "start_date": {
+          "name": "start_date",
+          "kind": "date",
+          "notNull": false
+        },
+        "end_date": {
+          "name": "end_date",
+          "kind": "date",
+          "notNull": false
+        },
+        "is_deleted": {
+          "name": "is_deleted",
+          "kind": "number",
+          "notNull": true,
+          "defaultValue": 0
+        }
+      },
+      "primaryKey": [
+        "person_id",
+        "team_id",
+        "start_date"
+      ],
+      "foreignKeys": [
+        {
+          "columns": [
+            "person_id"
+          ],
+          "refTable": "player",
+          "refColumns": [
+            "person_id"
+          ]
+        },
+        {
+          "columns": [
+            "team_id"
+          ],
+          "refTable": "team",
+          "refColumns": [
+            "team_id"
+          ]
+        }
+      ],
+      "uniques": []
+    },
+    "rulebook": {
+      "name": "rulebook",
+      "columns": {
+        "rule_id": {
+          "name": "rule_id",
+          "kind": "number",
+          "notNull": false,
+          "identity": true
+        },
+        "clause_no": {
+          "name": "clause_no",
+          "kind": "string",
+          "notNull": true
+        },
+        "category": {
+          "name": "category",
+          "kind": "string",
+          "notNull": true
+        },
+        "is_deleted": {
+          "name": "is_deleted",
+          "kind": "number",
+          "notNull": true,
+          "defaultValue": 0
+        }
+      },
+      "primaryKey": [
+        "rule_id"
+      ],
+      "foreignKeys": [],
+      "uniques": [
+        [
+          "category",
+          "clause_no"
+        ]
+      ]
+    },
+    "source_of": {
+      "name": "source_of",
+      "columns": {
+        "case_id": {
+          "name": "case_id",
+          "kind": "number",
+          "notNull": false
+        },
+        "complaint_id": {
+          "name": "complaint_id",
+          "kind": "number",
+          "notNull": false
+        },
+        "is_deleted": {
+          "name": "is_deleted",
+          "kind": "number",
+          "notNull": true,
+          "defaultValue": 0
+        }
+      },
+      "primaryKey": [
+        "case_id",
+        "complaint_id"
+      ],
+      "foreignKeys": [
+        {
+          "columns": [
+            "case_id"
+          ],
+          "refTable": "case_record",
+          "refColumns": [
+            "case_id"
+          ]
+        },
+        {
+          "columns": [
+            "complaint_id"
+          ],
+          "refTable": "complaint",
+          "refColumns": [
+            "complaint_id"
+          ]
+        }
+      ],
+      "uniques": []
+    },
+    "team": {
+      "name": "team",
+      "columns": {
+        "team_id": {
+          "name": "team_id",
+          "kind": "number",
+          "notNull": false,
+          "identity": true
+        },
+        "team_name": {
+          "name": "team_name",
+          "kind": "string",
+          "notNull": true
+        },
+        "category": {
+          "name": "category",
+          "kind": "string",
+          "notNull": true
+        },
+        "franchise_owner": {
+          "name": "franchise_owner",
+          "kind": "string",
+          "notNull": false
+        },
+        "is_deleted": {
+          "name": "is_deleted",
+          "kind": "number",
+          "notNull": true,
+          "defaultValue": 0
+        }
+      },
+      "primaryKey": [
+        "team_id"
+      ],
+      "foreignKeys": [],
+      "uniques": []
+    },
+    "tournament": {
+      "name": "tournament",
+      "columns": {
+        "tournament_id": {
+          "name": "tournament_id",
+          "kind": "number",
+          "notNull": false,
+          "identity": true
+        },
+        "tournament_name": {
+          "name": "tournament_name",
+          "kind": "string",
+          "notNull": true
+        },
+        "tournament_tier_level": {
+          "name": "tournament_tier_level",
+          "kind": "string",
+          "notNull": true
+        },
+        "season_year": {
+          "name": "season_year",
+          "kind": "number",
+          "notNull": false
+        },
+        "is_deleted": {
+          "name": "is_deleted",
+          "kind": "number",
+          "notNull": true,
+          "defaultValue": 0
+        }
+      },
+      "primaryKey": [
+        "tournament_id"
+      ],
+      "foreignKeys": [],
+      "uniques": [
+        [
+          "tournament_name",
+          "season_year"
+        ]
+      ]
+    },
+    "tournament_sponsor": {
+      "name": "tournament_sponsor",
+      "columns": {
+        "tournament_id": {
+          "name": "tournament_id",
+          "kind": "number",
+          "notNull": false
+        },
+        "sponsor": {
+          "name": "sponsor",
+          "kind": "string",
+          "notNull": false
+        },
+        "is_deleted": {
+          "name": "is_deleted",
+          "kind": "number",
+          "notNull": true,
+          "defaultValue": 0
+        }
+      },
+      "primaryKey": [
+        "tournament_id",
+        "sponsor"
+      ],
+      "foreignKeys": [
+        {
+          "columns": [
+            "tournament_id"
+          ],
+          "refTable": "tournament",
+          "refColumns": [
+            "tournament_id"
+          ]
+        }
+      ],
+      "uniques": []
+    },
+    "user_account": {
+      "name": "user_account",
+      "columns": {
+        "account_id": {
+          "name": "account_id",
+          "kind": "number",
+          "notNull": false,
+          "identity": true
+        },
+        "person_id": {
+          "name": "person_id",
+          "kind": "number",
+          "notNull": true
+        },
+        "username": {
+          "name": "username",
+          "kind": "string",
+          "notNull": true
+        },
+        "password_hash": {
+          "name": "password_hash",
+          "kind": "string",
+          "notNull": true
+        },
+        "account_status": {
+          "name": "account_status",
+          "kind": "string",
+          "notNull": true,
+          "defaultValue": "ACTIVE"
+        },
+        "created_date": {
+          "name": "created_date",
+          "kind": "timestamp",
+          "notNull": true,
+          "defaultNow": "timestamp"
+        },
+        "last_login": {
+          "name": "last_login",
+          "kind": "timestamp",
+          "notNull": false
+        },
+        "is_deleted": {
+          "name": "is_deleted",
+          "kind": "number",
+          "notNull": true,
+          "defaultValue": 0
+        }
+      },
+      "primaryKey": [
+        "account_id"
+      ],
+      "foreignKeys": [
+        {
+          "columns": [
+            "person_id"
+          ],
+          "refTable": "person",
+          "refColumns": [
+            "person_id"
+          ]
+        }
+      ],
+      "uniques": [
+        [
+          "person_id"
+        ],
+        [
+          "username"
+        ]
+      ]
+    },
+    "violates": {
+      "name": "violates",
+      "columns": {
+        "case_id": {
+          "name": "case_id",
+          "kind": "number",
+          "notNull": false
+        },
+        "rule_id": {
+          "name": "rule_id",
+          "kind": "number",
+          "notNull": false
+        },
+        "is_deleted": {
+          "name": "is_deleted",
+          "kind": "number",
+          "notNull": true,
+          "defaultValue": 0
+        }
+      },
+      "primaryKey": [
+        "case_id",
+        "rule_id"
+      ],
+      "foreignKeys": [
+        {
+          "columns": [
+            "case_id"
+          ],
+          "refTable": "case_record",
+          "refColumns": [
+            "case_id"
+          ]
+        },
+        {
+          "columns": [
+            "rule_id"
+          ],
+          "refTable": "rulebook",
+          "refColumns": [
+            "rule_id"
+          ]
+        }
+      ],
+      "uniques": []
+    }
+  }
+}

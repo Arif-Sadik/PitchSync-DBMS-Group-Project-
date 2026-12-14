@@ -7,7 +7,8 @@ import {
 import {
   requireIntegrityManager,
 } from "@/lib/auth/server";
-import { withOracleConnection } from "@/lib/db/oracle";
+import { mongoListPlayerOptions } from "@/lib/db/failover/mongo-integrity-readers";
+import { readWithFailover } from "@/lib/db/failover/route-helper";
 import {
   listPlayerOptions,
 } from "@/lib/db/queries/integrity/03-cases/player-options";
@@ -25,9 +26,11 @@ export async function GET() {
   }
 
   try {
-    const players = await withOracleConnection(
-      listPlayerOptions,
-    );
+    const players = await readWithFailover({
+      label: "integrity.players.options",
+      oracle: listPlayerOptions,
+      mongo: mongoListPlayerOptions,
+    });
 
     return NextResponse.json({ data: players });
   } catch (error) {

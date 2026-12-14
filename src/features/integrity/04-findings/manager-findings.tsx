@@ -329,10 +329,12 @@ export function ManagerFindings({
   caseId,
   reload,
   onChanged,
+  readOnly = false,
 }: {
   caseId: string;
   reload: number;
   onChanged: () => void;
+  readOnly?: boolean;
 }) {
   const state = useApiData<readonly InvestigationFinding[]>(
     `/api/integrity/cases/${encodeURIComponent(caseId)}/findings?r=${reload}`,
@@ -383,7 +385,7 @@ export function ManagerFindings({
                 <span className="ml-2 text-xs font-normal text-[var(--text-muted)]">by {finding.investigatorName}</span>
               </p>
               <FindingDetails finding={finding} />
-              {finding.reviewStatus === "PENDING" ? (
+              {finding.reviewStatus === "PENDING" && !readOnly ? (
                 isActive && action.kind === "review" ? (
                   <ReviewForm
                     caseId={caseId}

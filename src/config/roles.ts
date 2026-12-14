@@ -1,5 +1,5 @@
 import type { LucideIcon } from "lucide-react";
-import { BadgeCheck, ClipboardCheck, ShieldCheck, Swords, UserRound, UsersRound } from "lucide-react";
+import { BadgeCheck, ClipboardCheck, Eye, ShieldCheck, Swords, UserRound, UsersRound } from "lucide-react";
 import type { RoleId } from "@/features/auth/types";
 
 export type RoleDefinition = {
@@ -23,12 +23,27 @@ export const roles: readonly RoleDefinition[] = [
   { id: "player", label: "Player", shortLabel: "Player Workspace", description: "View personal profile, career, team, and match performance records.", dashboardRoute: "/player/dashboard", accent: "#006A4E", accentHover: "#005840", accentSoft: "#E4F0EA", icon: UserRound },
 ] as const;
 
+// The guest is a read-only visitor, not a workspace role. It is kept out of `roles`
+// so that role pickers and marketing lists only show the real account roles.
+export const guestRole: RoleDefinition = {
+  id: "guest",
+  label: "Guest",
+  shortLabel: "Read-only access",
+  description: "Browse every record without the ability to change anything.",
+  dashboardRoute: "/guest/dashboard",
+  accent: "#006A4E",
+  accentHover: "#005840",
+  accentSoft: "#E4F0EA",
+  icon: Eye,
+};
+
 export const roleIds = roles.map((role) => role.id);
 
 export function getRole(roleId: RoleId | null | undefined) {
+  if (roleId === "guest") return guestRole;
   return roles.find((role) => role.id === roleId);
 }
 
 export function isRoleId(value: unknown): value is RoleId {
-  return typeof value === "string" && roleIds.includes(value as RoleId);
+  return value === "guest" || (typeof value === "string" && roleIds.includes(value as RoleId));
 }

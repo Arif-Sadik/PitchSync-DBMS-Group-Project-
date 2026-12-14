@@ -3,11 +3,10 @@ import { z } from "zod";
 
 import { apiError, logServerError } from "@/lib/api/responses";
 import { requireIntegrityManager } from "@/lib/auth/server";
-import { withOracleTransaction } from "@/lib/db/oracle";
 import {
-  referCase,
-  transitionCaseStatus,
-} from "@/lib/db/queries/integrity/03-cases/case-lifecycle";
+  referCaseWithFailover,
+  transitionCaseStatusWithFailover,
+} from "@/lib/db/failover/integrity-repository";
 
 export const runtime = "nodejs";
 
@@ -52,21 +51,11 @@ export async function PATCH(
   }
 
   try {
-    await withOracleTransaction((connection) => {
-      if (parsed.data.action === "refer") {
-        return referCase(
-          connection,
-          Number(caseId),
-          parsed.data.authority,
-        );
-      }
-
-      return transitionCaseStatus(
-        connection,
-        Number(caseId),
-        parsed.data.action,
-      );
-    });
+    if (parsed.data.action === "refer") {
+      await referCaseWithFailover(Number(caseId), parsed.data.authority);
+    } else {
+      await transitionCaseStatusWithFailover(Number(caseId), parsed.data.action);
+    }
 
     return NextResponse.json({ data: { updated: true } });
   } catch (error) {

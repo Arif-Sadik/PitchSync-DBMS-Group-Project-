@@ -15,7 +15,7 @@ export function SidebarFooter() {
     router.replace("/sign-in");
   };
 
-  const showGenericProfile = role !== "player";
+  const showGenericProfile = role !== "player" && role !== "guest";
 
   return (
     <div className="space-y-2 border-t border-white/10 p-3">
@@ -36,7 +36,7 @@ export function SidebarFooter() {
         onClick={exit}
       >
         <LogOut />
-        Sign out
+        {role === "guest" ? "Exit guest mode" : "Sign out"}
       </Button>
     </div>
   );

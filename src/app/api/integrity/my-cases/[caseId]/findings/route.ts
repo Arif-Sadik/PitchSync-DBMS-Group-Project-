@@ -1,9 +1,11 @@
 import { NextResponse } from "next/server";
 
 import { apiError, logServerError } from "@/lib/api/responses";
-import { getServerSession } from "@/lib/auth/server";
 import { requireAssignedInvestigator } from "@/lib/auth/integrity-access";
-import { withOracleConnection } from "@/lib/db/oracle";
+import { getServerSession } from "@/lib/auth/server";
+import { requireAssignedInvestigatorWithFailover } from "@/lib/db/failover/integrity-repository";
+import { mongoListInvestigatorFindings } from "@/lib/db/failover/mongo-integrity-readers";
+import { readWithFailover } from "@/lib/db/failover/route-helper";
 import { listInvestigatorFindings } from "@/lib/db/queries/integrity/04-findings/findings";
 
 export const runtime = "nodejs";
@@ -19,24 +21,23 @@ export async function GET(
   }
 
   const session = await getServerSession();
+  const numericCaseId = Number(caseId);
 
   try {
-    const data = await withOracleConnection(async (connection) => {
-      const investigator = await requireAssignedInvestigator(
-        connection,
-        session,
-        Number(caseId),
-      );
+    const investigator = await requireAssignedInvestigatorWithFailover(session, numericCaseId);
+    if (!investigator) {
+      return apiError("You are not authorized to view findings for this case.", 403);
+    }
+    const adminId = Number(investigator.personId);
 
-      if (!investigator) {
-        return null;
-      }
-
-      return listInvestigatorFindings(
-        connection,
-        Number(investigator.personId),
-        Number(caseId),
-      );
+    const data = await readWithFailover({
+      label: `integrity.myCases.findings(${numericCaseId})`,
+      oracle: async (connection) => {
+        const checked = await requireAssignedInvestigator(connection, session, numericCaseId);
+        if (!checked) return null;
+        return listInvestigatorFindings(connection, adminId, numericCaseId);
+      },
+      mongo: (db) => mongoListInvestigatorFindings(db, adminId, numericCaseId),
     });
 
     if (!data) {
