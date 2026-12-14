@@ -67,9 +67,15 @@ export function loadFailoverConfig(env: Record<string, string | undefined> = pro
     throw new Error(`Invalid failover configuration. ${detail}`);
   }
   const e = parsed.data;
+  const requestedTempDir = e.FAILOVER_TEMP_DIR ?? ".data/failover";
+  // Vercel serverless functions mount the app directory read-only; only /tmp is writable.
+  const tempDir =
+    env.VERCEL && !requestedTempDir.startsWith("/tmp")
+      ? "/tmp/pitchsync-failover"
+      : requestedTempDir;
   return {
     enabled: e.FAILOVER_ENABLED,
-    tempDir: e.FAILOVER_TEMP_DIR ?? (env.VERCEL ? "/tmp/pitchsync-failover" : ".data/failover"),
+    tempDir,
     health: { timeoutMs: e.FAILOVER_HEALTH_TIMEOUT_MS, intervalMs: e.FAILOVER_HEALTH_INTERVAL_MS },
     sync: {
       intervalMs: e.FAILOVER_SYNC_INTERVAL_MS,
