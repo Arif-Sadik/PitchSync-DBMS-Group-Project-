@@ -18,7 +18,7 @@ export function GuestDashboard() {
   const state = useDashboardOverview();
   return (
     <>
-      <PageHeader eyebrow="Guest access" title="Platform overview" description="Browse every record area. Guest access is read-only, so nothing can be created, edited or deleted." />
+      <PageHeader eyebrow="Guest access" title="Platform overview" description="Explore every workspace interface in preview mode. Live database records are hidden for guest sessions; sign in to view or manage real records." />
       <DashboardMetrics definitions={metricDefinitions} state={state} />
       <SectionCard title="Browse records" description="Open any registry in read-only mode.">
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">

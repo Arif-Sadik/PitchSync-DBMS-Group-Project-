@@ -36,6 +36,10 @@ export async function GET(request: Request) {
     return apiError("Invalid report filters.", 400);
   }
 
+  if (session.role === "guest") {
+    return NextResponse.json({ data: [] });
+  }
+
   const filterInput = {
     minimumCases: parsed.data.minimum_cases,
     fromDate: parsed.data.from_date,

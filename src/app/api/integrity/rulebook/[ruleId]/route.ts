@@ -27,6 +27,10 @@ export async function GET(
     return apiError("Integrity access is required.", 403);
   }
 
+  if (manager?.role === "guest" && !investigator) {
+    return apiError("Rulebook record not found.", 404);
+  }
+
   try {
     const data = await readWithFailover({
       label: `integrity.rulebook.find(${ruleId})`,

@@ -28,6 +28,9 @@ export async function GET(request: Request) {
   const parsed = listSchema.safeParse(Object.fromEntries(new URL(request.url).searchParams));
   if (!parsed.success) return apiError("Invalid complaint registry filters.", 400);
   if (parsed.data.from && parsed.data.to && parsed.data.from > parsed.data.to) return apiError("Received-from date must not be after received-to date.", 400);
+  if (session.role === "guest") {
+    return NextResponse.json({ data: [], pagination: paginationMetadata(parsed.data.page, parsed.data.pageSize, 0) });
+  }
 
   try {
     const result = await readWithFailover({

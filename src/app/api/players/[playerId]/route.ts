@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { apiError, logServerError } from "@/lib/api/responses";
-import { requireServerSession } from "@/lib/auth/server";
+import { isGuestSession, requireServerSession } from "@/lib/auth/server";
 import {
   findPlayerByIdWithFailover,
   softDeletePlayerWithFailover,
@@ -13,6 +13,7 @@ export const runtime = "nodejs";
 export async function GET(_request: Request, { params }: { params: Promise<{ playerId: string }> }) {
   const { playerId } = await params;
   if (!/^\d+$/.test(playerId)) return apiError("Invalid player reference.", 400);
+  if (await isGuestSession()) return apiError("Player record not found.", 404);
 
   try {
     const data = await findPlayerByIdWithFailover(Number(playerId));

@@ -58,6 +58,10 @@ export async function GET(
     );
   }
 
+  if (managerSession?.role === "guest") {
+    return apiError("Integrity case not found.", 404);
+  }
+
   try {
     const record = await readWithFailover({
       label: `integrity.cases.find(${numericCaseId})`,

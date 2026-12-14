@@ -26,6 +26,10 @@ export async function GET(
     );
   }
 
+  if (session.role === "guest") {
+    return apiError("Complaint record not found.", 404);
+  }
+
   try {
     const data = await readWithFailover({
       label: `integrity.complaints.find(${complaintId})`,

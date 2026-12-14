@@ -30,6 +30,13 @@ export async function GET() {
     );
   }
 
+  if (session.role === "guest") {
+    return NextResponse.json({
+      data: [],
+      assignableInvestigators: [],
+    });
+  }
+
   try {
     const result = await readWithFailover({
       label: "superAdmin.integrityOfficers",

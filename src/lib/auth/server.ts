@@ -9,6 +9,11 @@ export async function getServerSession() {
   return verifySessionToken(cookieStore.get(SESSION_COOKIE)?.value);
 }
 
+export async function isGuestSession(): Promise<boolean> {
+  const session = await getServerSession();
+  return session?.role === "guest";
+}
+
 export async function requireServerSession(allowedRoles?: readonly RoleId[]) {
   const session = await getServerSession();
   if (!session || (allowedRoles && !allowedRoles.includes(session.role))) return null;

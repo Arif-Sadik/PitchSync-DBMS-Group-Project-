@@ -24,6 +24,10 @@ export async function GET(
     return apiError("Invalid case reference.", 400);
   }
 
+  if (session.role === "guest") {
+    return NextResponse.json({ data: [] });
+  }
+
   try {
     const findings = await readWithFailover({
       label: `integrity.cases.findings(${caseId})`,

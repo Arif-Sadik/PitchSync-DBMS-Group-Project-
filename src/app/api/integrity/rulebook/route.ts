@@ -23,6 +23,9 @@ export async function GET(request: Request) {
 
   const parsed = listSchema.safeParse(Object.fromEntries(new URL(request.url).searchParams));
   if (!parsed.success) return apiError("Invalid rulebook filters.", 400);
+  if (manager?.role === "guest" && !investigator) {
+    return NextResponse.json({ data: [], pagination: paginationMetadata(parsed.data.page, parsed.data.pageSize, 0) });
+  }
 
   try {
     const result = await readWithFailover({

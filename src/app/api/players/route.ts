@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { apiError, logServerError } from "@/lib/api/responses";
 import { paginationMetadata, paginationSchema } from "@/lib/api/pagination";
-import { requireServerSession } from "@/lib/auth/server";
+import { isGuestSession, requireServerSession } from "@/lib/auth/server";
 import { createPlayerWithFailover, listPlayersWithFailover } from "@/lib/db/failover/players-repository";
 import { playerWriteSchema } from "@/lib/validation/player";
 
@@ -20,6 +20,9 @@ export async function GET(request: Request) {
   const parameters = Object.fromEntries(new URL(request.url).searchParams);
   const parsed = playerListSchema.safeParse(parameters);
   if (!parsed.success) return apiError("Invalid player registry filters.", 400);
+  if (await isGuestSession()) {
+    return NextResponse.json({ data: [], pagination: paginationMetadata(parsed.data.page, parsed.data.pageSize, 0) });
+  }
 
   try {
     const result = await listPlayersWithFailover(parsed.data);

@@ -20,6 +20,10 @@ export async function GET() {
     );
   }
 
+  if (session.role === "guest") {
+    return NextResponse.json({ data: [] });
+  }
+
   try {
     const cases = await readWithFailover({
       label: "integrity.reports.casesWithoutEvidence",

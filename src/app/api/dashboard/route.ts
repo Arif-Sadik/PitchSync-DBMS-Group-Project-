@@ -10,6 +10,16 @@ export const runtime = "nodejs";
 export async function GET() {
   const session = await requireServerSession();
   if (!session) return apiError("Authentication required.", 401);
+  if (session.role === "guest") {
+    return NextResponse.json({
+      data: {
+        metricValues: [0, 0, 0, 0],
+        primaryRows: [],
+        secondaryRows: [],
+        tertiaryRows: [],
+      },
+    });
+  }
   try {
     const personId = Number(session.personId);
     const data = await readWithFailover({
