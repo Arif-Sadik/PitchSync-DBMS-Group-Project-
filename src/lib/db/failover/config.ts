@@ -11,7 +11,7 @@ const int = (fallback: number, min = 0) =>
 
 const environmentSchema = z.object({
   FAILOVER_ENABLED: bool(false),
-  FAILOVER_TEMP_DIR: z.string().trim().min(1).default(".data/failover"),
+  FAILOVER_TEMP_DIR: z.string().trim().min(1).optional(),
 
   FAILOVER_HEALTH_TIMEOUT_MS: int(3000, 100),
   FAILOVER_HEALTH_INTERVAL_MS: int(5000, 0),
@@ -69,7 +69,7 @@ export function loadFailoverConfig(env: Record<string, string | undefined> = pro
   const e = parsed.data;
   return {
     enabled: e.FAILOVER_ENABLED,
-    tempDir: e.FAILOVER_TEMP_DIR,
+    tempDir: e.FAILOVER_TEMP_DIR ?? (env.VERCEL ? "/tmp/pitchsync-failover" : ".data/failover"),
     health: { timeoutMs: e.FAILOVER_HEALTH_TIMEOUT_MS, intervalMs: e.FAILOVER_HEALTH_INTERVAL_MS },
     sync: {
       intervalMs: e.FAILOVER_SYNC_INTERVAL_MS,
