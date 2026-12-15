@@ -56,6 +56,9 @@ button, a { -webkit-tap-highlight-color: transparent; }
 
 .heading-font { font-family: var(--font-barlow), var(--font-inter), sans-serif; }
 
+.story-heading { font-family: var(--font-barlow), var(--font-inter), sans-serif; font-size: clamp(2.8rem, 6vw, 5.5rem); font-weight: 600; line-height: .98; letter-spacing: -.025em; }
+.story-label { color: #006a4e; font-size: .75rem; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; }
+
 .pitch-grid {
   background-image:
     linear-gradient(rgba(255,255,255,.04) 1px, transparent 1px),

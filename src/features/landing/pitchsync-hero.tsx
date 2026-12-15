@@ -2,12 +2,13 @@
 
 import { useRef } from "react";
 import Link from "next/link";
-import { useReducedMotion, useScroll } from "framer-motion";
+import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
 import { ArrowDown, ArrowRight } from "lucide-react";
 
-import { roles } from "@/config/roles";
 import { ExplodedPitch3D } from "./exploded-pitch-3d";
 import { SiteNav } from "./site-nav";
+import { PublicStory } from "./public-story";
+import { SiteFooter } from "./site-footer";
 
 export function PitchSyncHero() {
   const reduceMotion = useReducedMotion();
@@ -17,10 +18,11 @@ export function PitchSyncHero() {
     target: stageRef,
     offset: ["start start", "end end"],
   });
+  const textOpacity = useTransform(scrollYProgress, [0, 0.7, 1], [1, 1, 0.45]);
 
   function scrollToRoles() {
     document
-      .getElementById("roles")
+      .getElementById("overview")
       ?.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth" });
   }
 
@@ -48,7 +50,7 @@ export function PitchSyncHero() {
 
             <div className="relative z-10 mx-auto grid w-full max-w-[1280px] grid-cols-[minmax(0,0.84fr)_minmax(0,1.16fr)] items-center gap-6 px-6 py-6 lg:gap-10 lg:px-10 max-lg:grid-cols-1 max-lg:gap-4">
               {/* Left Column: Clean Editorial Headline & CTAs */}
-              <div className="min-w-0 max-lg:order-2">
+              <motion.div initial={reduceMotion ? false : { opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8 }} style={reduceMotion ? undefined : { opacity: textOpacity }} className="min-w-0 max-lg:order-2">
                 <p className="mb-4 flex items-center gap-3 text-xs font-bold uppercase tracking-[0.2em] text-white/75">
                   <span
                     aria-hidden="true"
@@ -98,76 +100,20 @@ export function PitchSyncHero() {
                   Scroll to explore
                   <ArrowDown className="size-3.5" />
                 </button>
-              </div>
+              </motion.div>
 
               {/* Right Column: Realistic 3D Exploded Cricket Pitch */}
-              <div className="min-w-0 max-lg:order-1">
+              <motion.div initial={reduceMotion ? false : { opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.9, delay: 0.15 }} className="min-w-0 max-lg:order-1">
                 <ExplodedPitch3D progress={scrollYProgress} />
-              </div>
+              </motion.div>
             </div>
           </div>
         </section>
 
-        {/* Role Workspaces Section */}
-        <section
-          id="roles"
-          aria-labelledby="roles-title"
-          className="bg-[var(--background)] py-20"
-        >
-          <div className="mx-auto w-full max-w-[1280px] px-6 lg:px-10">
-            <p className="flex items-center gap-2.5 text-xs font-bold uppercase tracking-[0.18em] text-[var(--bd-green)]">
-              <span
-                aria-hidden="true"
-                className="h-px w-6 bg-[var(--bd-red)]"
-              />
-              Role workspaces
-            </p>
-            <h2
-              id="roles-title"
-              className="heading-font mt-3 text-4xl font-semibold tracking-[-0.015em] sm:text-5xl"
-            >
-              One sign in, a workspace for every role.
-            </h2>
-
-            <ul className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {roles.map((role) => {
-                const Icon = role.icon;
-                return (
-                  <li
-                    key={role.id}
-                    className="flex items-start gap-4 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5"
-                  >
-                    <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-[var(--bd-green-soft)] text-[var(--bd-green)]">
-                      <Icon className="size-5" />
-                    </span>
-                    <div>
-                      <h3 className="text-sm font-semibold">{role.label}</h3>
-                      <p className="mt-1 text-sm leading-6 text-[var(--text-muted)]">
-                        {role.description}
-                      </p>
-                    </div>
-                  </li>
-                );
-              })}
-            </ul>
-          </div>
-        </section>
+        <PublicStory />
       </main>
 
-      <footer className="bg-[var(--bd-green-darker)] text-[var(--text-on-dark)]">
-        <div className="mx-auto flex w-full max-w-[1280px] flex-wrap items-center justify-between gap-4 px-6 py-8 lg:px-10">
-          <p className="text-xs font-medium uppercase tracking-[0.14em] text-white/70">
-            PitchSync · Performance · Competition · Integrity
-          </p>
-          <Link
-            href="/sign-in"
-            className="inline-flex min-h-10 items-center gap-2 rounded-[10px] bg-[var(--bd-red-deep)] px-4 text-xs font-semibold uppercase tracking-[0.08em] text-white transition-colors hover:bg-[var(--danger)]"
-          >
-            Log in
-            <ArrowRight className="size-3.5" />
-          </Link>
-        </div>
-      </footer>
+      <SiteFooter />
     </div>
   );
 }

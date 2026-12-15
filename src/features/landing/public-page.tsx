@@ -1,7 +1,5 @@
-import Link from "next/link";
-import { ArrowRight } from "lucide-react";
-
 import { SiteNav } from "./site-nav";
+import { SiteFooter } from "./site-footer";
 
 type PublicPageProps = {
   eyebrow: string;
@@ -35,20 +33,7 @@ export function PublicPage({ eyebrow, title, intro, children }: PublicPageProps)
         </div>
       </main>
 
-      <footer className="bg-[var(--bd-green-darker)] text-[var(--text-on-dark)]">
-        <div className="mx-auto flex w-full max-w-[1280px] flex-wrap items-center justify-between gap-4 px-6 py-8 lg:px-10">
-          <p className="text-xs font-medium uppercase tracking-[0.14em] text-white/70">
-            PitchSync · Performance · Competition · Integrity
-          </p>
-          <Link
-            href="/sign-in"
-            className="inline-flex min-h-10 items-center gap-2 rounded-[10px] bg-[var(--bd-red-deep)] px-4 text-xs font-semibold uppercase tracking-[0.08em] text-white transition-colors hover:bg-[var(--danger)]"
-          >
-            Log in
-            <ArrowRight className="size-3.5" />
-          </Link>
-        </div>
-      </footer>
+      <SiteFooter />
     </div>
   );
 }

@@ -9,11 +9,12 @@ import { PitchSyncMark } from "@/components/branding/pitchsync-mark";
 import { cn } from "@/lib/utils";
 
 const links = [
-  { href: "/", label: "Home" },
-  { href: "/sign-in", label: "Log in" },
-  { href: "/sign-up", label: "Sign Up" },
-  { href: "/guest", label: "View as guest" },
+  { href: "/#overview", label: "Overview" },
+  { href: "/#history", label: "Bangladesh Cricket" },
+  { href: "/#bcb-visit", label: "BCB Visit" },
+  { href: "/#roles", label: "Workspaces" },
   { href: "/about", label: "About" },
+  { href: "/sign-in", label: "Log in" },
 ] as const;
 
 export function SiteNav() {
@@ -27,10 +28,10 @@ export function SiteNav() {
           <PitchSyncMark dark compact />
         </Link>
 
-        <nav aria-label="Primary" className="hidden items-center gap-1 md:flex">
+        <nav aria-label="Primary" className="hidden items-center gap-1 lg:flex">
           {links.map((link) => {
             const active = pathname === link.href;
-            const cta = link.href === "/sign-up";
+            const cta = link.href === "/sign-in";
             return (
               <Link
                 key={link.href}
@@ -57,7 +58,7 @@ export function SiteNav() {
           aria-controls="mobile-nav"
           aria-label={open ? "Close menu" : "Open menu"}
           onClick={() => setOpen((value) => !value)}
-          className="inline-flex size-10 items-center justify-center rounded-[10px] border border-white/22 text-white md:hidden"
+          className="inline-flex size-10 items-center justify-center rounded-[10px] border border-white/22 text-white lg:hidden"
         >
           {open ? <X className="size-5" /> : <Menu className="size-5" />}
         </button>
@@ -67,7 +68,7 @@ export function SiteNav() {
         <nav
           id="mobile-nav"
           aria-label="Primary mobile"
-          className="border-t border-white/12 px-6 pb-4 pt-2 md:hidden"
+          className="border-t border-white/12 px-6 pb-4 pt-2 lg:hidden"
         >
           <ul className="grid gap-1">
             {links.map((link) => (
