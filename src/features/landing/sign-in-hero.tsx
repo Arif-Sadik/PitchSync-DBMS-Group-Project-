@@ -1,17 +1,9 @@
 "use client";
 
-import { useState } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-
-import { roles } from "@/config/roles";
-import { cn } from "@/lib/utils";
+import { motion, useReducedMotion } from "framer-motion";
 
 export function SignInHero() {
-  const [selectedRoleId, setSelectedRoleId] = useState(roles[0].id);
   const prefersReducedMotion = useReducedMotion();
-
-  const activeRole =
-    roles.find((role) => role.id === selectedRoleId) ?? roles[0];
 
   const enterTransition = {
     duration: 0.42,
@@ -59,52 +51,6 @@ export function SignInHero() {
           one unified platform.
         </motion.p>
 
-        <motion.div
-          initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ ...enterTransition, delay: 0.18 }}
-          className="mt-6 max-w-xl rounded-2xl border border-white/16 bg-[#03251f]/55 p-4 backdrop-blur-md"
-        >
-          <div className="flex flex-wrap gap-1.5">
-            {roles.map((role) => {
-              const selected = role.id === activeRole.id;
-              return (
-                <button
-                  key={role.id}
-                  type="button"
-                  onClick={() => setSelectedRoleId(role.id)}
-                  aria-pressed={selected}
-                  className={cn(
-                    "min-h-7 rounded-full border px-2.5 text-[11px] font-semibold transition-colors",
-                    selected
-                      ? "border-[var(--bd-red)] bg-[var(--text-on-dark)] text-[var(--bd-green-darker)]"
-                      : "border-white/18 bg-white/6 text-white/80 hover:border-white/35 hover:text-white",
-                  )}
-                >
-                  {role.shortLabel}
-                </button>
-              );
-            })}
-          </div>
-
-          <div className="mt-3 min-h-[40px]">
-            <AnimatePresence mode="wait">
-              <motion.p
-                key={activeRole.id}
-                initial={prefersReducedMotion ? false : { opacity: 0, y: 4 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={prefersReducedMotion ? undefined : { opacity: 0, y: -4 }}
-                transition={{ duration: 0.16 }}
-                className="text-xs leading-5 text-white/80"
-              >
-                <span className="font-semibold text-[var(--text-on-dark)]">
-                  {activeRole.label}:
-                </span>{" "}
-                {activeRole.description}
-              </motion.p>
-            </AnimatePresence>
-          </div>
-        </motion.div>
       </div>
 
       <p className="text-xs font-medium uppercase tracking-[0.13em] text-white/60 max-md:hidden">
