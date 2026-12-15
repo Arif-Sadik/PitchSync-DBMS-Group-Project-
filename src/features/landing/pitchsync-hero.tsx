@@ -21,6 +21,8 @@ export function PitchSyncHero() {
   const textOpacity = useTransform(scrollYProgress, [0, 0.45, 1], [1, 1, 0.15]);
   const textY = useTransform(scrollYProgress, [0, 1], [0, -65]);
   const stadiumY = useTransform(scrollYProgress, [0, 1], [0, -25]);
+  const stadiumScale = useTransform(scrollYProgress, [0, 0.3, 0.8, 1], [1, 1.08, 2.1, 2.7]);
+  const stadiumOpacity = useTransform(scrollYProgress, [0, 0.65, 1], [1, 1, 0.18]);
 
   function scrollToRoles() {
     document
@@ -29,7 +31,7 @@ export function PitchSyncHero() {
   }
 
   return (
-    <div className="bg-[var(--background)] text-[var(--text)]">
+    <div className="bg-[#04382d] text-[#f6f3e9]">
       <SiteNav />
 
       <main>
@@ -38,7 +40,7 @@ export function PitchSyncHero() {
           id="pitch-showcase"
           ref={stageRef}
           aria-labelledby="hero-title"
-          className="relative h-[125vh] bg-[#03211b] text-[var(--text-on-dark)] lg:h-[145vh]"
+          className="relative h-[130vh] bg-[#032f27] text-[var(--text-on-dark)] lg:h-[200vh]"
         >
           <div className="sticky top-[65px] flex min-h-[calc(100dvh-65px)] items-center overflow-x-clip">
             <div
@@ -105,7 +107,7 @@ export function PitchSyncHero() {
               </motion.div>
 
               {/* Right Column: Realistic 3D Exploded Cricket Pitch */}
-              <motion.div initial={reduceMotion ? false : { opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.9, delay: 0.15 }} style={reduceMotion ? undefined : { y: stadiumY }} className="min-w-0 max-lg:order-1">
+              <motion.div initial={reduceMotion ? false : { opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.9, delay: 0.15 }} style={reduceMotion ? undefined : { y: stadiumY, scale: stadiumScale, opacity: stadiumOpacity }} className="min-w-0 max-lg:order-1 origin-[60%_55%]">
                 <ExplodedPitch3D progress={scrollYProgress} />
               </motion.div>
             </div>

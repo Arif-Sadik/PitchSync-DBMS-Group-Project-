@@ -15,6 +15,7 @@ const links = [
   { href: "/#roles", label: "Workspaces" },
   { href: "/about", label: "About" },
   { href: "/sign-in", label: "Log in" },
+  { href: "/sign-up", label: "Sign up" },
 ] as const;
 
 export function SiteNav() {
@@ -31,7 +32,7 @@ export function SiteNav() {
         <nav aria-label="Primary" className="hidden items-center gap-1 lg:flex">
           {links.map((link) => {
             const active = pathname === link.href;
-            const cta = link.href === "/sign-in";
+            const cta = link.href === "/sign-up";
             return (
               <Link
                 key={link.href}
