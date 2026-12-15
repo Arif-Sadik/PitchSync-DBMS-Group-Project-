@@ -18,7 +18,9 @@ export function PitchSyncHero() {
     target: stageRef,
     offset: ["start start", "end end"],
   });
-  const textOpacity = useTransform(scrollYProgress, [0, 0.7, 1], [1, 1, 0.45]);
+  const textOpacity = useTransform(scrollYProgress, [0, 0.45, 1], [1, 1, 0.15]);
+  const textY = useTransform(scrollYProgress, [0, 1], [0, -65]);
+  const stadiumY = useTransform(scrollYProgress, [0, 1], [0, -25]);
 
   function scrollToRoles() {
     document
@@ -36,7 +38,7 @@ export function PitchSyncHero() {
           id="pitch-showcase"
           ref={stageRef}
           aria-labelledby="hero-title"
-          className="relative h-[260vh] bg-[#03211b] text-[var(--text-on-dark)] lg:h-[320vh]"
+          className="relative h-[125vh] bg-[#03211b] text-[var(--text-on-dark)] lg:h-[145vh]"
         >
           <div className="sticky top-[65px] flex min-h-[calc(100dvh-65px)] items-center overflow-x-clip">
             <div
@@ -50,7 +52,7 @@ export function PitchSyncHero() {
 
             <div className="relative z-10 mx-auto grid w-full max-w-[1280px] grid-cols-[minmax(0,0.84fr)_minmax(0,1.16fr)] items-center gap-6 px-6 py-6 lg:gap-10 lg:px-10 max-lg:grid-cols-1 max-lg:gap-4">
               {/* Left Column: Clean Editorial Headline & CTAs */}
-              <motion.div initial={reduceMotion ? false : { opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8 }} style={reduceMotion ? undefined : { opacity: textOpacity }} className="min-w-0 max-lg:order-2">
+              <motion.div initial={reduceMotion ? false : { opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8 }} style={reduceMotion ? undefined : { opacity: textOpacity, y: textY }} className="min-w-0 max-lg:order-2">
                 <p className="mb-4 flex items-center gap-3 text-xs font-bold uppercase tracking-[0.2em] text-white/75">
                   <span
                     aria-hidden="true"
@@ -103,7 +105,7 @@ export function PitchSyncHero() {
               </motion.div>
 
               {/* Right Column: Realistic 3D Exploded Cricket Pitch */}
-              <motion.div initial={reduceMotion ? false : { opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.9, delay: 0.15 }} className="min-w-0 max-lg:order-1">
+              <motion.div initial={reduceMotion ? false : { opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.9, delay: 0.15 }} style={reduceMotion ? undefined : { y: stadiumY }} className="min-w-0 max-lg:order-1">
                 <ExplodedPitch3D progress={scrollYProgress} />
               </motion.div>
             </div>
