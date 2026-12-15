@@ -126,6 +126,7 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .bcb-section { background: linear-gradient(180deg, #053929 0%, #07523b 50%, #063d32 100%); }
 .bcb-section a { color: #f6f3e9; border-color: #e65d68; }
 .workspace-section { background: linear-gradient(180deg, #063d32, #032b23); }
+#history, .workspace-section, .bcb-section { overflow-x: clip; }
 @media (min-width: 1024px) {
   .overview-section { min-height: 270vh; padding-top: 0; padding-bottom: 0; }
   .overview-grid { min-height: 100vh; align-items: center; }
@@ -137,6 +138,37 @@ button, a { -webkit-tap-highlight-color: transparent; }
   .capability-row { opacity: 1; transform: none; }
   .capability-row:not(.is-active) p { opacity: 1; }
   .workspace-section { padding: 5rem 0; }
+}
+
+/* Individually scrubbed visual layers: adjacent chapters coexist while travelling. */
+@media (min-width: 1024px) {
+  .overview-capabilities { position: relative; height: 66vh; overflow: visible; }
+  .overview-capabilities .capability-row { position: absolute; top: 12%; left: 0; width: 100%; opacity: 1; min-height: 9rem; border-color: #d3e4d890; }
+  .overview-capabilities .capability-row:nth-child(2) { top: 31%; }
+  .overview-capabilities .capability-row:nth-child(3) { top: 50%; }
+  .overview-capabilities .capability-row:nth-child(4) { top: 69%; }
+  .history-composition { position: sticky; display: block; }
+  .history-layer-copy { position: absolute; top: 29%; left: 3%; width: 33%; z-index: 5; }
+  .history-layer-image { position: absolute; overflow: hidden; z-index: 3; }
+  .history-layer-image-0 { top: 20%; left: 42%; width: 46%; height: 49%; padding: 1rem; background: #f6f3e9; }
+  .history-layer-image-1 { top: 8%; left: 47%; width: 56%; height: 76%; }
+  .history-layer-image-2 { top: 21%; left: 38%; width: 69%; height: 68%; }
+  .history-layer-image-3 { top: 6%; left: 37%; width: 77%; height: 86%; }
+  .workspace-preview { position: relative; height: 27rem; }
+  .workspace-layer { position: absolute; inset: 0; }
+  .workspace-list { overflow: hidden; }
+  .workspace-button { pointer-events: none; }
+}
+@media (max-width: 1023px) {
+  .workspace-list { display: none; }
+  .overview-mobile .capability-row { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) and (min-width: 1024px) {
+  .overview-section, .workspace-section { min-height: auto; padding: 6rem 3rem; }
+  .overview-grid, .workspace-sticky { position: static; min-height: auto; }
+  .overview-capabilities, .workspace-preview { height: auto; }
+  .overview-capabilities .capability-row, .workspace-layer { position: static; opacity: 1 !important; transform: none !important; }
+  .workspace-layer { border-top: 1px solid #ffffff40; padding: 1.5rem 0; }
 }
 @media (min-width: 1024px) {
   .overview-section { padding: 6rem 3rem 7rem; }
