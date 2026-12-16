@@ -142,7 +142,7 @@ button, a { -webkit-tap-highlight-color: transparent; }
 
 /* Individually scrubbed visual layers: adjacent chapters coexist while travelling. */
 @media (min-width: 1024px) {
-  .overview-capabilities { position: relative; height: 66vh; overflow: visible; }
+  .overview-capabilities { position: relative; height: 66vh; overflow: hidden; min-width: 0; }
   .overview-capabilities .capability-row { position: absolute; top: 12%; left: 0; width: 100%; opacity: 1; min-height: 9rem; border-color: #d3e4d890; }
   .overview-capabilities .capability-row:nth-child(2) { top: 31%; }
   .overview-capabilities .capability-row:nth-child(3) { top: 50%; }
