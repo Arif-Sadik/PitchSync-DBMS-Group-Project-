@@ -34,7 +34,7 @@ export function PitchSyncHero() {
     <div className="bg-[#04382d] text-[#f6f3e9]">
       <SiteNav />
 
-      <main>
+      <main className="public-homepage">
         {/* 3D Exploded Cricket Pitch Hero + Scroll Choreography */}
         <section
           id="pitch-showcase"

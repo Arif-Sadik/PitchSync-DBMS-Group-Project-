@@ -208,3 +208,24 @@ button, a { -webkit-tap-highlight-color: transparent; }
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Final continuity: semantic sections share one visual foundation. */
+.public-homepage { position: relative; isolation: isolate; background: #053d30; }
+.public-homepage::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; background: radial-gradient(circle at 68% 32%, #116c4b66, transparent 50%), linear-gradient(155deg, #032d25, #07513b 58%, #033227); }
+.public-homepage #pitch-showcase, .public-homepage .overview-section, .public-homepage #history, .public-homepage .bcb-section, .public-homepage .workspace-section { background: transparent; }
+.public-homepage #pitch-showcase > div > div:first-child { mask-image: linear-gradient(to bottom, black 0%, black 65%, transparent 100%); }
+.public-homepage .overview-section { z-index: 2; margin-top: -35vh; }
+.public-homepage #history { position: relative; z-index: 3; margin-top: -20vh; }
+.public-homepage .bcb-section { position: relative; z-index: 4; margin-top: -18vh; }
+.public-homepage .workspace-section { position: relative; z-index: 5; margin-top: -22vh; }
+.bcb-section .photo-placeholder { color: #d3e4d8; background: repeating-linear-gradient(135deg, transparent 0 70px, #d3e4d811 71px 72px), #0a513b; }
+@media (min-width: 1024px) {
+  .public-homepage .overview-section { min-height: 230vh; padding-top: 25vh; padding-bottom: 4rem; }
+  .public-homepage #history > div:first-child { padding-top: 4rem; }
+  .public-homepage .history-stage { height: 320vh; }
+  .public-homepage .bcb-section { padding-top: 5rem; padding-bottom: 5rem; }
+  .public-homepage .workspace-section { min-height: 320vh; padding-top: 5rem; }
+}
+@media (max-width: 1023px) {
+  .public-homepage .overview-section, .public-homepage #history, .public-homepage .bcb-section, .public-homepage .workspace-section { margin-top: 0; }
+}

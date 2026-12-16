@@ -5,7 +5,7 @@ import { useRef } from "react";
 import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
 import type { MotionValue } from "framer-motion";
 import { roles } from "@/config/roles";
-import { history } from "@/config/public-site";
+import { history, historyCredits } from "@/config/public-site";
 import { PhotoSlot } from "./photo-slot";
 
 const capabilities = [
@@ -25,7 +25,7 @@ const workspaceModules = [
 ];
 
 function Credits() {
-  return <details className="mx-auto max-w-[1440px] px-6 pb-12 text-sm text-[#40584a] lg:px-12"><summary className="w-fit cursor-pointer underline underline-offset-4">Historical image credits</summary><ul className="mt-4 space-y-2 leading-6"><li><a className="underline" href="https://commons.wikimedia.org/wiki/File:Bangladesh_national_cricket_team_1986.jpg">1986 team</a> — Leemon2010, <a className="underline" href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>.</li><li><a className="underline" href="https://commons.wikimedia.org/wiki/File:Mushfiqur_Rahim_batting_against_England_at_Lords_in_2010.jpg">Mushfiqur Rahim at Lord’s</a> — Paul Hudson, <a className="underline" href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>.</li><li><a className="underline" href="https://commons.wikimedia.org/wiki/File:Bangladesh_Team_Returning_to_Dressing_Room.jpg">Team returning to the dressing room</a> — Mohammed Tawsif Salam, <a className="underline" href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>.</li><li><a className="underline" href="https://commons.wikimedia.org/wiki/File:Bangladesh_team_on_practice_session_at_Sher-e-Bangla_National_Cricket_Stadium_(1).jpg">Team practice</a> — Nurunnaby Chowdhury (Hasive), <a className="underline" href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</li></ul><p className="mt-3">Images converted to WebP; the practice image was also resized.</p></details>;
+  return <details className="mx-auto max-w-[1440px] px-6 pb-12 text-sm text-[#d3e4d8] lg:px-12"><summary className="w-fit cursor-pointer underline underline-offset-4">Historical image credits</summary><ul className="mt-4 space-y-2 leading-6">{historyCredits.map((credit) => <li key={credit.title}>{credit.sourceUrl ? <a className="underline" href={credit.sourceUrl}>{credit.title}</a> : credit.title} — {credit.creator} · {credit.source} · {credit.license}</li>)}</ul></details>;
 }
 
 function HistoryLayer({ index, progress }: { index: number; progress: MotionValue<number> }) {
