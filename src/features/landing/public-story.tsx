@@ -53,8 +53,8 @@ function CapabilityLayer({ index, progress }: { index: number; progress: MotionV
 
 function WorkspaceLayer({ index, progress }: { index: number; progress: MotionValue<number> }) {
   const start = index * .145;
-  const opacity = useTransform(progress, [start, start + .07, start + .15, start + .25], [0, 1, 1, index === 5 ? 1 : 0]);
-  const y = useTransform(progress, [start, start + .1, start + .25], [70, 0, -65]);
+  const opacity = useTransform(progress, index === 5 ? [start, start + .07, 1] : [start, start + .07, start + .15, start + .25], index === 5 ? [0, 1, 1] : [0, 1, 1, 0]);
+  const y = useTransform(progress, index === 5 ? [start, start + .1, 1] : [start, start + .1, start + .25], index === 5 ? [70, 0, 0] : [70, 0, -65]);
   return <motion.div style={{ opacity, y }} className="workspace-layer"><p className="workspace-eyebrow">Workspace / 0{index + 1}</p><h3 className="heading-font mt-3 text-[clamp(2.5rem,4vw,4.5rem)] font-semibold leading-none">{roles[index].shortLabel}</h3><p className="mt-4 max-w-lg text-lg leading-8 text-white/75">{roles[index].description}</p><div className="workspace-wireframe" aria-label="Workspace areas"><div className="wireframe-top"><span /><span /><span /><p>PitchSync / {roles[index].shortLabel}</p></div><div className="wireframe-body"><div className="wireframe-side"><i /><i /><i /><i /></div><div className="wireframe-content"><p>Workspace areas</p><div className="flex flex-wrap gap-2">{workspaceModules[index].map((module) => <span key={module}>{module}</span>)}</div><div className="wireframe-lines"><i /><i /><i /></div></div></div></div></motion.div>;
 }
 
