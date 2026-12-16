@@ -224,7 +224,8 @@ button, a { -webkit-tap-highlight-color: transparent; }
   .public-homepage #history > div:first-child { padding-top: 4rem; }
   .public-homepage .history-stage { height: 320vh; }
   .public-homepage .bcb-section { padding-top: 5rem; padding-bottom: 5rem; }
-  .public-homepage .workspace-section { min-height: 320vh; padding-top: 5rem; }
+  .public-homepage .workspace-section { min-height: 105vh; padding-top: 5rem; }
+  .public-homepage #history > div:first-child { transform: translateY(3rem); }
 }
 @media (max-width: 1023px) {
   .public-homepage .overview-section, .public-homepage #history, .public-homepage .bcb-section, .public-homepage .workspace-section { margin-top: 0; }

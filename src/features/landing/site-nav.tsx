@@ -9,10 +9,7 @@ import { PitchSyncMark } from "@/components/branding/pitchsync-mark";
 import { cn } from "@/lib/utils";
 
 const links = [
-  { href: "/#overview", label: "Overview" },
   { href: "/#history", label: "Bangladesh Cricket" },
-  { href: "/#bcb-visit", label: "BCB Visit" },
-  { href: "/#roles", label: "Workspaces" },
   { href: "/about", label: "About" },
   { href: "/sign-in", label: "Log in" },
   { href: "/sign-up", label: "Sign up" },
